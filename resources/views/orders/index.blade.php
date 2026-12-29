@@ -35,13 +35,13 @@
 
     <form method="GET" action="{{ route('orders.index') }}" class="oi-filters">
         <div class="oi-field oi-search-field">
-            <label for="oiSearch">Live Search</label>
+            <label for="oiSearch" class="oi-sr">Live Search</label>
             <input id="oiSearch" type="text" name="search" value="{{ request('search') }}"
                    data-live-filter="#ordersTableBody > tr.order-filter-row"
-                   placeholder="Order #, customer, table, waiter or item..." autocomplete="off">
+                   placeholder="Search order..." title="Order #, customer, table, waiter or item" autocomplete="off">
         </div>
         <div class="oi-field">
-            <label for="oiWaiter">Waiter</label>
+            <label for="oiWaiter" class="oi-sr">Waiter</label>
             <select id="oiWaiter" name="waiter" onchange="this.form.submit()">
                 <option value="">All Waiters</option>
                 @foreach($waiters ?? [] as $w)
@@ -50,7 +50,7 @@
             </select>
         </div>
         <div class="oi-field">
-            <label for="oiStatus">Print Status</label>
+            <label for="oiStatus" class="oi-sr">Print Status</label>
             <select id="oiStatus" name="status" onchange="this.form.submit()">
                 <option value="unprinted" {{ ($status ?? 'unprinted') === 'unprinted' ? 'selected' : '' }}>Active (Unprinted)</option>
                 <option value="printed" {{ ($status ?? '') === 'printed' ? 'selected' : '' }}>Printed Today</option>
@@ -171,20 +171,22 @@
 .oi-cancel:hover{background:#ef4444}
 .oi-add{display:inline-flex;align-items:center;padding:11px 34px;border-radius:10px;background:#facc15;color:#0f172a;font-size:14px;font-weight:800;text-decoration:none}
 .oi-add:hover{background:#fde047}
-.oi-box{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.oi-stats{display:grid;grid-template-columns:repeat(4,minmax(150px,240px));gap:14px;margin-bottom:12px}
-.oi-stat{background:#0f172a;border:1px solid #334155;border-top:4px solid #facc15;border-radius:10px;padding:10px 14px}
-.oi-stat span{display:block;font-size:11px;font-weight:700;color:#94a3b8}
-.oi-stat strong{display:block;font-size:22px;color:#fff;margin-top:2px}
+.oi-box{display:flex;align-items:center;gap:18px;flex-wrap:nowrap;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.oi-stats{display:flex;align-items:center;gap:0;flex:0 0 auto}
+.oi-stat{padding:0 22px;border-left:1px solid #334155;white-space:nowrap}
+.oi-stat:first-child{border-left:0;padding-left:0}
+.oi-stat span{display:block;font-size:12px;font-weight:600;color:#94a3b8}
+.oi-stat strong{display:block;font-size:24px;color:#fff;margin-top:2px;line-height:1.15}
 .oi-stat strong.oi-yellow{color:#facc15}
-.oi-filters{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.oi-field{display:flex;flex-direction:column;gap:5px;flex:0 1 210px}
-.oi-search-field{flex:0 1 280px;max-width:280px}
-.oi-field label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
-.oi-field input,.oi-field select{height:38px;background:#020617;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:12px;padding:0 12px;outline:none;width:100%}
+.oi-filters{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}
+.oi-field{flex:0 1 150px;min-width:118px}
+.oi-search-field{flex:1 1 240px;max-width:280px;min-width:170px}
+.oi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.oi-field input,.oi-field select{height:46px;background:#0f172a;border:1px solid #334155;border-radius:9px;color:#e2e8f0;font-size:13px;padding:0 14px;outline:none;width:100%}
+.oi-search-field input{border-color:#facc15}
 .oi-field input:focus,.oi-field select:focus{border-color:#facc15;box-shadow:0 0 0 1px #facc15}
-.oi-reset{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 34px;background:#020617;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:12px;font-weight:700;text-decoration:none}
-.oi-reset:hover{border-color:#facc15}
+.oi-reset{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 26px;background:transparent;border:1.5px solid #facc15;border-radius:9px;color:#facc15;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+.oi-reset:hover{background:rgba(250,204,21,.12)}
 .oi-alert{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
 .oi-alert-ok{background:rgba(34,197,94,.15);color:#4ade80;border-left:4px solid #22c55e}
 .oi-alert-err{background:rgba(239,68,68,.15);color:#f87171;border-left:4px solid #ef4444}
@@ -218,6 +220,6 @@
 .oi-pagination .pagination{display:flex;gap:4px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
 .oi-pagination .pagination li a,.oi-pagination .pagination li span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:#020617;border:1px solid #334155;color:#cbd5e1;font-size:11px;font-weight:700;text-decoration:none}
 .oi-pagination .pagination li.active span{background:#facc15;border-color:#facc15;color:#0f172a}
-@media(max-width:900px){.oi-stats{grid-template-columns:repeat(2,1fr)}.oi-search-field{flex-basis:100%;max-width:none}}
+@media(max-width:1150px){.oi-box{flex-wrap:wrap}.oi-filters{flex-wrap:wrap}.oi-search-field{flex-basis:220px}}
 </style>
 @endsection
