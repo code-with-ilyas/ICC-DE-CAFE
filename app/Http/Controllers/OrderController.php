@@ -131,7 +131,12 @@ class OrderController extends Controller
             'closed' => (clone $statsBase)->where('kitchen_status', 'closed')->count(),
         ];
 
-        return view('orders.index', compact('orders', 'waiters', 'status', 'stats', 'tab', 'tabCounts'));
+        // Daily reset: khula Orders page bhi business day khatam honay
+        // (default raat 1 baje) par khud refresh ho kar naye din ki
+        // tables/stats dikhaye. Baaki logic waisi hi hai.
+        $businessDayEndsAt = Order::businessDayRange()[1]->toIso8601String();
+
+        return view('orders.index', compact('orders', 'waiters', 'status', 'stats', 'tab', 'tabCounts', 'businessDayEndsAt'));
     }
 
     public function store(Request $request)

@@ -66,22 +66,40 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public static function getBusinessDayOrders($cutoffHour = null)
+    /**
+     * Daily sale day range (Asia/Karachi).
+     *
+     * Day raat 1 baje change hota hai (default cutoff hour 1, Settings
+     * 'business_day_cutoff_hour' se badal sakta hai): raat 1 baje se
+     * pehle walay orders pichlay din ke hisaab mein rehte hain, 1 baje
+     * ke baad tables/stats naye din par reset ho jatay hain.
+     *
+     * @return array{0: \Illuminate\Support\Carbon, 1: \Illuminate\Support\Carbon}
+     */
+    public static function businessDayRange($cutoffHour = null, $now = null): array
     {
         if ($cutoffHour === null) {
             $cutoffHour = (int) CafeSetting::get('business_day_cutoff_hour', 1);
         }
+        $cutoffHour = max(0, min(23, (int) $cutoffHour));
 
-        $now = now();
+        $now = $now
+            ? \Illuminate\Support\Carbon::parse($now, 'Asia/Karachi')
+            : now('Asia/Karachi');
 
-        if ($now->hour < $cutoffHour) {
-            $businessDay = $now->copy()->subDay();
-        } else {
-            $businessDay = $now->copy();
-        }
+        $businessDay = $now->hour < $cutoffHour
+            ? $now->copy()->subDay()
+            : $now->copy();
 
         $startDate = $businessDay->copy()->startOfDay()->addHours($cutoffHour);
         $endDate = $businessDay->copy()->addDay()->startOfDay()->addHours($cutoffHour);
+
+        return [$startDate, $endDate];
+    }
+
+    public static function getBusinessDayOrders($cutoffHour = null)
+    {
+        [$startDate, $endDate] = self::businessDayRange($cutoffHour);
 
         return self::where('created_at', '>=', $startDate)
             ->where('created_at', '<', $endDate);

@@ -260,3 +260,35 @@ it('paid close removes order from all orders only, closed and hisaab keep it', f
         ->and($controller)->toContain("'grand_total' => (clone \$statsBase)->sum('total_amount')")
         ->and($controller)->toContain("'printed' => (clone \$statsBase)->where('printed', true)->count()");
 });
+
+
+it('daily tables reset at 1am business day change, baaki logic same', function () {
+    // Raat 12:30 baje: abhi pichla business day (subah 1 baje se raat 1 baje tak)
+    [$start, $end] = \App\Models\Order::businessDayRange(1, '2026-12-30 00:30:00');
+    expect($start->format('Y-m-d H:i'))->toBe('2026-12-29 01:00')
+        ->and($end->format('Y-m-d H:i'))->toBe('2026-12-30 01:00');
+
+    // Raat 1 baje: naya din, tables/stats reset
+    [$start, $end] = \App\Models\Order::businessDayRange(1, '2026-12-30 01:00:00');
+    expect($start->format('Y-m-d H:i'))->toBe('2026-12-30 01:00')
+        ->and($end->format('Y-m-d H:i'))->toBe('2026-12-31 01:00');
+
+    // Din ke time bhi wohi business day
+    [$start] = \App\Models\Order::businessDayRange(1, '2026-12-30 20:00:00');
+    expect($start->format('Y-m-d H:i'))->toBe('2026-12-30 01:00');
+
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+    $controller = file_get_contents(app_path('Http/Controllers/OrderController.php'));
+    $model = file_get_contents(app_path('Models/Order.php'));
+
+    // tabs + stats daily business day se hi atay hain, khula page 1 baje refresh
+    expect($controller)->toContain('Order::getBusinessDayOrders()')
+        ->and($controller)->toContain('businessDayEndsAt')
+        ->and($orders)->toContain('businessDayEndsAt')
+        ->and($orders)->toContain('window.location.reload()')
+        ->and($model)->toContain("CafeSetting::get('business_day_cutoff_hour', 1)")
+        ->and($model)->toContain("now('Asia/Karachi')")
+        // baaki logic same: Paid/Close All se remove, Closed/hisaab mein rahe
+        ->and($controller)->toContain("->orWhere('kitchen_status', '!=', 'closed')")
+        ->and($controller)->toContain("'grand_total' => (clone \$statsBase)->sum('total_amount')");
+});
