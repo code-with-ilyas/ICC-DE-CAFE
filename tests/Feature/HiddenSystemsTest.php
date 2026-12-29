@@ -87,3 +87,23 @@ it('orders index is Design 2 with small search S.No and KP button', function () 
         ->and($orders)->toContain('data-live-filter')
         ->and($orders)->not->toContain('fa-search'); // no Filter button
 });
+
+
+it('orders index has Cancel to dashboard, filters in one box, no grand/showing footer', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+
+    expect($orders)->toContain('oi-cancel')
+        ->and($orders)->toContain(">Cancel</a>")
+        ->and($orders)->toContain("route('dashboard')")
+        // Live Search / Waiter / Print Status / Reset inside the one box area
+        ->and($orders)->toContain('oi-box')
+        ->and(strpos($orders, 'oi-box'))->toBeLessThan(strpos($orders, 'oi-filters'))
+        ->and($orders)->toContain('Live Search')
+        ->and($orders)->toContain('Print Status')
+        ->and($orders)->toContain('>Reset</a>')
+        // footer Grand Total + Showing removed, pagination kept
+        ->and($orders)->not->toContain('oi-grand')
+        ->and($orders)->not->toContain('oi-showing')
+        ->and($orders)->not->toContain('Showing {{')
+        ->and($orders)->toContain('oi-pagination');
+});
