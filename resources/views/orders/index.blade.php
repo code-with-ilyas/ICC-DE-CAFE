@@ -34,6 +34,7 @@
     </div>
 
     <form method="GET" action="{{ route('orders.index') }}" class="oi-filters">
+        <input type="hidden" name="tab" value="{{ $tab ?? 'all' }}">
         <div class="oi-field oi-search-field">
             <label for="oiSearch" class="oi-sr">Live Search</label>
             <input id="oiSearch" type="text" name="search" value="{{ request('search') }}"
@@ -61,6 +62,14 @@
     </form>
     </div>
 
+    <div class="oi-tabs">
+        @foreach(['all' => 'All Orders', 'kitchen' => 'Kitchen', 'ready' => 'Ready', 'running' => 'Table Running', 'closed' => 'Closed'] as $tabKey => $tabLabel)
+            <a href="{{ route('orders.index', array_merge(request()->except(['tab', 'page']), ['tab' => $tabKey])) }}"
+               class="oi-tab {{ ($tab ?? 'all') === $tabKey ? 'oi-tab-active' : '' }}">{{ $tabLabel }}
+                <span class="oi-tab-count">{{ number_format($tabCounts[$tabKey] ?? 0) }}</span></a>
+        @endforeach
+    </div>
+
     @if(session('success'))
         <div class="oi-alert oi-alert-ok">{{ session('success') }}</div>
     @endif
@@ -74,7 +83,7 @@
                 <thead>
                     <tr>
                         <th>S.No</th><th>Customer</th><th>Table</th><th>Waiter</th>
-                        <th>Products</th><th>Qty</th><th>Total</th><th>Time</th><th class="oi-center">Actions</th>
+                        <th>Products</th><th>Qty</th><th>Total</th><th>Time</th><th>Status</th><th>Next Step</th>
                     </tr>
                 </thead>
                 <tbody id="ordersTableBody">
@@ -104,28 +113,51 @@
                             @endif
                         </td>
                         <td class="oi-time">{{ $order->created_at->format('h:i A') }}</td>
+                        @php $counterStatus = $order->counterStatus(); @endphp
                         <td>
+                            <span class="oi-status oi-status-{{ $counterStatus }}">
+                                {{ ['new' => 'New Order', 'kitchen' => 'Kitchen', 'ready' => 'Ready / Served', 'closed' => 'Closed'][$counterStatus] }}
+                            </span>
+                        </td>
+                        <td>
+                            @if($counterStatus === 'new')
+                                <form method="POST" action="{{ route('orders.counter-status', $order) }}" target="_blank" class="oi-next-form">
+                                    @csrf
+                                    <button type="submit" class="oi-next oi-next-kp">KP Print</button>
+                                </form>
+                            @elseif($counterStatus === 'kitchen')
+                                <form method="POST" action="{{ route('orders.counter-status', array_merge(['order' => $order], request()->only(['tab', 'status', 'waiter', 'search']))) }}" class="oi-next-form">
+                                    @csrf
+                                    <button type="submit" class="oi-next oi-next-ready">Ready / Served</button>
+                                </form>
+                            @elseif($counterStatus === 'ready')
+                                <form method="POST" action="{{ route('orders.counter-status', array_merge(['order' => $order], request()->only(['tab', 'status', 'waiter', 'search']))) }}" class="oi-next-form">
+                                    @csrf
+                                    <button type="submit" class="oi-next oi-next-kp">Paid / Close</button>
+                                </form>
+                            @else
+                                <span class="oi-next oi-next-closed">Closed</span>
+                            @endif
                             <div class="oi-actions">
-                                <a href="{{ route('orders.edit', $order) }}" class="oi-btn oi-edit">Edit</a>
-                                <a href="{{ route('orders.print', $order) }}" class="oi-btn oi-receipt">Receipt</a>
                                 @if($oiUser && $oiUser->hasPermission('orders.print'))
-                                    <a href="{{ route('orders.kitchen.print', $order) }}" target="_blank" rel="noopener"
-                                       class="oi-btn oi-kp" title="Kitchen Parchi (KP)">KP</a>
+                                    <a href="{{ route('orders.kitchen.print', $order) }}" target="_blank" rel="noopener" class="oi-mini" title="Kitchen Parchi (KP)">KP</a>
                                 @endif
+                                <a href="{{ route('orders.edit', $order) }}" class="oi-mini">Edit</a>
+                                <a href="{{ route('orders.print', $order) }}" class="oi-mini">Receipt</a>
                                 @if($oiUser && $oiUser->hasPermission('orders.delete'))
                                     <form id="delete-form-{{ $order->id }}" action="{{ route('orders.destroy', $order) }}" method="POST" class="oi-inline">
                                         @csrf
                                         @method('DELETE')
                                     </form>
-                                    <button type="button" onclick="confirmDelete({{ $order->id }})" class="oi-btn oi-delete" title="Delete" aria-label="Delete order">
-                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>
+                                    <button type="button" onclick="confirmDelete({{ $order->id }})" class="oi-mini oi-mini-delete" title="Delete" aria-label="Delete order">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>
                                     </button>
                                 @endif
                             </div>
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="9" class="oi-empty">No Orders Found</td></tr>
+                    <tr><td colspan="10" class="oi-empty">No Orders Found</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -187,12 +219,32 @@
 .oi-field input:focus,.oi-field select:focus{border-color:#facc15;box-shadow:0 0 0 1px #facc15}
 .oi-reset{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 26px;background:transparent;border:1.5px solid #facc15;border-radius:9px;color:#facc15;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
 .oi-reset:hover{background:rgba(250,204,21,.12)}
+.oi-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.oi-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:13px;font-weight:800;text-decoration:none}
+.oi-tab:hover{border-color:#facc15}
+.oi-tab-active{background:#facc15;border-color:#facc15;color:#0f172a}
+.oi-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#facc15;color:#0f172a;font-size:11px;font-weight:900}
+.oi-tab-active .oi-tab-count{background:#0f172a;color:#facc15}
+.oi-status{display:inline-flex;padding:5px 12px;border-radius:999px;border:1.5px solid;font-size:11px;font-weight:800;white-space:nowrap}
+.oi-status-new{color:#fb923c;border-color:#fb923c}
+.oi-status-kitchen{color:#38bdf8;border-color:#38bdf8}
+.oi-status-ready{color:#34d399;border-color:#34d399}
+.oi-status-closed{color:#94a3b8;border-color:#64748b}
+.oi-next-form{margin:0}
+.oi-next{display:inline-flex;align-items:center;justify-content:center;min-width:138px;height:38px;padding:0 18px;border:0;border-radius:9px;font-size:13px;font-weight:900;white-space:nowrap;cursor:pointer}
+.oi-next-kp{background:#facc15;color:#0f172a}
+.oi-next-ready{background:#34d399;color:#06281c}
+.oi-next-closed{background:#334155;color:#cbd5e1;cursor:default}
+.oi-next:hover{filter:brightness(1.08)}
+.oi-mini{background:none;border:0;color:#94a3b8;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer;padding:0}
+.oi-mini:hover{color:#facc15}
+.oi-mini-delete{color:#f87171}
 .oi-alert{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
 .oi-alert-ok{background:rgba(34,197,94,.15);color:#4ade80;border-left:4px solid #22c55e}
 .oi-alert-err{background:rgba(239,68,68,.15);color:#f87171;border-left:4px solid #ef4444}
 .oi-table-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:8px}
 .oi-table-wrap{overflow-x:auto}
-.oi-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12px;color:#cbd5e1;min-width:980px}
+.oi-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12px;color:#cbd5e1;min-width:1180px}
 .oi-table thead th{background:#020617;color:#facc15;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:11px 12px}
 .oi-table thead th:first-child{border-radius:8px 0 0 8px}
 .oi-table thead th:last-child{border-radius:0 8px 8px 0}
@@ -210,7 +262,7 @@
 .oi-total strong{color:#facc15;white-space:nowrap}
 .oi-total span{text-transform:uppercase;font-weight:700}
 .oi-time{color:#94a3b8;white-space:nowrap}
-.oi-actions{display:flex;justify-content:center;align-items:center;gap:5px;white-space:nowrap}
+.oi-actions{display:flex;align-items:center;gap:10px;white-space:nowrap;margin-top:6px}
 .oi-btn{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 10px;border:0;border-radius:7px;color:#fff;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}
 .oi-edit{background:#4f46e5}.oi-receipt{background:#f59e0b}.oi-kp{background:#059669}.oi-delete{background:#dc2626;padding:0 8px}
 .oi-btn:hover{filter:brightness(1.12)}

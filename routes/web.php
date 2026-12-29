@@ -104,6 +104,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/orders/{id}/apply-discount', [OrderController::class, 'applyDiscount'])->middleware('permission:orders.discount')->name('orders.applyDiscount');
         Route::get('/orders/{id}/print', [OrderController::class, 'print'])->middleware('permission:orders.print')->name('orders.print');
         Route::get('/orders/{order}/kitchen-print', [OrderController::class, 'kitchenPrint'])->middleware('permission:orders.print')->name('orders.kitchen.print');
+        Route::post('/orders/{order}/counter-status', [OrderController::class, 'advanceCounterStatus'])->middleware('permission:orders.edit|orders.print')->name('orders.counter-status');
         Route::get('/orders', [OrderController::class, 'index'])->middleware('permission:orders.view')->name('orders.index');
         Route::get('/orders/create', [OrderController::class, 'create'])->middleware('permission:orders.create')->name('orders.create');
         Route::post('/orders', [OrderController::class, 'store'])->middleware('permission:orders.create')->name('orders.store');
@@ -276,6 +277,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/orders/{id}', [OrderController::class, 'show'])->middleware('permission:orders.view')->name('orders.show');
         Route::get('/orders/{id}/print', [OrderController::class, 'print'])->middleware('permission:orders.print')->name('orders.print');
         Route::get('/orders/{order}/kitchen-print', [OrderController::class, 'kitchenPrint'])->middleware('permission:orders.print')->name('orders.kitchen.print');
+        Route::post('/orders/{order}/counter-status', [OrderController::class, 'advanceCounterStatus'])->middleware('permission:orders.edit|orders.print')->name('orders.counter-status');
         Route::get('/reports', [ReportController::class, 'index'])->middleware('permission:reports.view')->name('reports.index');
     });
 });

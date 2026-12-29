@@ -44,8 +44,26 @@ class OrderController extends Controller
             return view('orders.print', compact('order'));
         }
 
-        $status = $request->input('status', 'unprinted');
+        $tab = $request->input('tab', 'all');
+        if (! in_array($tab, ['all', 'kitchen', 'ready', 'running', 'closed'], true)) {
+            $tab = 'all';
+        }
+        // Counter status tab is primary; print filter only when chosen.
+        $status = $request->input('status', $tab === 'all' ? 'unprinted' : 'all');
         $query = Order::getBusinessDayOrders();
+
+        if ($tab === 'kitchen') {
+            $query->where('kitchen_status', 'preparing');
+        } elseif ($tab === 'ready') {
+            $query->whereIn('kitchen_status', ['ready', 'served']);
+        } elseif ($tab === 'running') {
+            $query->where(function ($q) {
+                $q->whereNull('kitchen_status')
+                  ->orWhereIn('kitchen_status', ['pending', 'preparing', 'ready', 'served']);
+            });
+        } elseif ($tab === 'closed') {
+            $query->where('kitchen_status', 'closed');
+        }
 
         if ($status === 'unprinted') {
             $query->where('printed', false);
@@ -88,7 +106,18 @@ class OrderController extends Controller
             'grand_total' => (clone $statsBase)->sum('total_amount'),
         ];
 
-        return view('orders.index', compact('orders', 'waiters', 'status', 'stats'));
+        $tabCounts = [
+            'all' => (clone $statsBase)->count(),
+            'kitchen' => (clone $statsBase)->where('kitchen_status', 'preparing')->count(),
+            'ready' => (clone $statsBase)->whereIn('kitchen_status', ['ready', 'served'])->count(),
+            'running' => (clone $statsBase)->where(function ($q) {
+                $q->whereNull('kitchen_status')
+                  ->orWhereIn('kitchen_status', ['pending', 'preparing', 'ready', 'served']);
+            })->count(),
+            'closed' => (clone $statsBase)->where('kitchen_status', 'closed')->count(),
+        ];
+
+        return view('orders.index', compact('orders', 'waiters', 'status', 'stats', 'tab', 'tabCounts'));
     }
 
     public function store(Request $request)
@@ -504,6 +533,40 @@ class OrderController extends Controller
                 'message' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /** Counter manual next step: KP Print -> Kitchen, Ready/Served, Paid/Close. */
+    public function advanceCounterStatus(Request $request, Order $order)
+    {
+        $current = $order->counterStatus();
+
+        if ($current === 'new') {
+            $order->update([
+                'kitchen_status' => 'preparing',
+                'kitchen_started_at' => $order->kitchen_started_at ?? now(),
+            ]);
+            // KP parchi print khulta hai, order Kitchen mein chala gaya.
+            return redirect()->route('orders.kitchen.print', $order);
+        }
+
+        if ($current === 'kitchen') {
+            $order->update([
+                'kitchen_status' => 'served',
+                'kitchen_ready_at' => $order->kitchen_ready_at ?? now(),
+            ]);
+            $message = "Order #{$order->id} Ready / Served ho gaya.";
+        } elseif ($current === 'ready') {
+            $order->update([
+                'kitchen_status' => 'closed',
+                'payment_status' => 'paid',
+            ]);
+            $message = "Order #{$order->id} Paid / Close ho gaya, table free hai.";
+        } else {
+            $message = "Order #{$order->id} pehle hi Closed hai.";
+        }
+
+        return redirect()->route('orders.index', $request->only(['tab', 'status', 'waiter', 'search']))
+            ->with('success', $message);
     }
 
     public function kitchenPrint(Order $order)
