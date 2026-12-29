@@ -52,7 +52,7 @@ class Stock extends Model
         // if unit not provided, use model's unit
         $unit = $unit ?? $this->unit;
 
-        return match($unit) {
+        return match ($unit) {
             'kg' => $amount * 1000,
             'liter' => $amount * 1000,
             'g', 'ml', 'pcs' => $amount,
@@ -89,12 +89,17 @@ class Stock extends Model
     }
 
     public function getQuantityInDisplayUnit(): float
-{
-    return match ($this->unit) {
-        'kg' => $this->quantity / 1000,
-        'liter' => $this->quantity / 1000,
-        default => $this->quantity,
-    };
-}
+    {
+        return match ($this->unit) {
+            'kg' => $this->quantity / 1000,
+            'liter' => $this->quantity / 1000,
+            default => $this->quantity,
+        };
+    }
 
+    // Add this relationship if it doesn't exist
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

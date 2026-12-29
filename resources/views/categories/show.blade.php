@@ -1,116 +1,82 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="container">
-    <div class="card shadow-glow">
-        <div class="card-body d-flex justify-content-between align-items-center">
-            <h4 class="mb-0 text-white">Category Details</h4>
-            <a href="{{ route('categories.index') }}" class="btn btn-success">
-                <i class="fas fa-arrow-left"></i> Back to List
+<div class="flex justify-center py-6 px-4 bg-white min-h-screen">
+    <div class="bg-slate-800 rounded-2xl shadow-xl border border-slate-700 w-full max-w-4xl overflow-hidden">
+
+        {{-- Header --}}
+        <div class="flex justify-between items-center px-6 py-4 border-b border-slate-700 bg-slate-800">
+            <h4 class="text-white text-lg font-bold">Category Details</h4>
+            <a href="{{ route('categories.index') }}" 
+               class="inline-flex items-center px-4 py-2 bg-yellow-500 text-slate-900 text-sm font-semibold rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Back to List
             </a>
         </div>
-        <hr>
 
-        <div class="card-body">
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <h5 class="text-info">Category Name:</h5>
+        {{-- Category Info --}}
+        <div class="px-6 py-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h5 class="text-yellow-500 font-semibold mb-1">Category Name:</h5>
                     <p class="text-white">{{ $category->name }}</p>
                 </div>
-                <div class="col-md-6">
-                    <h5 class="text-info">Description:</h5>
-                    <p class="text-white">{{ $category->description ?? 'N/A' }}</p>
+                <div>
+                    <h5 class="text-yellow-500 font-semibold mb-1">Description:</h5>
+                    <p class="text-slate-300">{{ $category->description ?? 'N/A' }}</p>
                 </div>
             </div>
-
-          
-            @if($category->products->count() > 0)
-                <table class="table table-bordered table-striped shadow-glow text-center align-middle">
-                    <thead>
-                        <tr>
-                            <th>S.No</th>
-                            <th>Product Name</th>
-                            <th>Price</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($category->products as $product)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $product->name }}</td>
-                            <td>Rs {{ number_format($product->price, 2) }}</td>
-                            <td>
-                                <span class="badge {{ $product->is_available ? 'bg-success' : 'bg-danger' }}">
-                                    {{ $product->is_available ? 'Available' : 'Out of Stock' }}
-                                </span>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @else
-                
-            @endif
         </div>
+
+        {{-- Products Table --}}
+        @if($category->products->count() > 0)
+        <div class="overflow-x-auto px-6 pb-6">
+            <h5 class="text-yellow-500 font-semibold mb-3">Products in this Category:</h5>
+            <table class="min-w-full bg-slate-800 border border-slate-700 rounded-lg">
+                <thead class="bg-slate-900 text-yellow-500 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="px-4 py-3 text-left">S.No</th>
+                        <th class="px-4 py-3 text-left">Product Name</th>
+                        <th class="px-4 py-3 text-left">Price</th>
+                        <th class="px-4 py-3 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    @foreach($category->products as $product)
+                    <tr class="hover:bg-slate-700/50 transition">
+                        <td class="px-4 py-2 text-sm text-slate-400">{{ $loop->iteration }}</td>
+                        <td class="px-4 py-2 text-sm text-white">{{ $product->name }}</td>
+                        <td class="px-4 py-2 text-sm text-yellow-500">Rs {{ number_format($product->price, 2) }}</td>
+                        <td class="px-4 py-2 text-sm">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                         {{ $product->is_available ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400' }}">
+                                {{ $product->is_available ? 'Available' : 'Out of Stock' }}
+                            </span>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @else
+        <div class="px-6 py-4 text-center text-slate-500">
+            No products found for this category.
+        </div>
+        @endif
+
     </div>
 </div>
 
 <style>
-    .card.shadow-glow {
-        border: 2px solid #00bcd4 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 0 15px rgba(0, 188, 212, 0.8) !important;
+    ::-webkit-scrollbar {
+        width: 6px;
     }
-
-    .table.shadow-glow {
-        border: 2px solid #00bcd4 !important;
-        color: white !important;
-        box-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+        border-radius: 10px;
     }
-
-    .table thead th {
-        background-color: rgba(0, 188, 212, 0.3) !important;
-        border-bottom: 2px solid #00bcd4 !important;
-        color: white !important;
-        font-weight: 600;
-    }
-
-    .table-bordered th,
-    .table-bordered td {
-        border: 1px solid #00bcd4 !important;
-        color: white !important;
-    }
-
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-                rgba(0, 0, 0, 0) 0%,
-                rgba(0, 188, 212, 0.8) 20%, #00bcd4 50%,
-                rgba(0, 188, 212, 0.8) 80%,
-                rgba(0, 0, 0, 0) 100%);
-        margin: 15px 0;
-    }
-
-    .text-info {
-        color: #00bcd4 !important;
-    }
-
-    .badge.bg-success {
-        background-color: #198754 !important;
-        box-shadow: 0 0 8px rgba(25, 135, 84, 0.6);
-    }
-
-    .badge.bg-danger {
-        background-color: #dc3545 !important;
-        box-shadow: 0 0 8px rgba(220, 53, 69, 0.6);
-    }
-
-    .alert-info {
-        background-color: rgba(13, 202, 240, 0.2);
-        border-color: #0dcaf0;
-        color: #0dcaf0;
+    ::-webkit-scrollbar-thumb {
+        background: #eab308;
+        border-radius: 10px;
     }
 </style>
 @endsection

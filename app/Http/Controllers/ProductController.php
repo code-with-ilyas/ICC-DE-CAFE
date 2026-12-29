@@ -8,12 +8,58 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with('category')->orderBy('product_id', 'asc')->paginate(100);
-        return view('products.index', compact('products'));
+        $search = trim((string) $request->input('search', ''));
+        $availability = $request->input('availability', '');
+
+        $categoriesQuery = Category::with(['products' => function ($q) use ($search, $availability) {
+            if ($availability === 'available') {
+                $q->where('is_available', 1);
+            } elseif ($availability === 'unavailable') {
+                $q->where('is_available', 0);
+            }
+            if ($search !== '') {
+                $q->where('name', 'like', "%{$search}%");
+            }
+            $q->orderBy('name');
+        }])->orderBy('name');
+
+        if ($search !== '') {
+            $categoriesQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhereHas('products', function ($pq) use ($search) {
+                      $pq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $categories = $categoriesQuery->get();
+
+        $matchedProducts = collect();
+        if ($search !== '' || $availability !== '') {
+            $pQuery = Product::with('category')->orderBy('name');
+            if ($search !== '') {
+                $pQuery->where('name', 'like', "%{$search}%");
+            }
+            if ($availability === 'available') {
+                $pQuery->where('is_available', 1);
+            } elseif ($availability === 'unavailable') {
+                $pQuery->where('is_available', 0);
+            }
+            $matchedProducts = $pQuery->limit(60)->get();
+        }
+
+        return view('products.index', compact('categories', 'matchedProducts', 'search', 'availability'));
     }
-    
+
+    public function byCategory($categoryId)
+    {
+        // Show products for a specific category
+        $category = Category::with('products')->findOrFail($categoryId);
+        return view('products.by-category', compact('category'));
+    }
+
     public function create()
     {
         $categories = Category::all();
@@ -24,10 +70,21 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,category_id',
-            'name' => 'required|string|max:100',
+            'name' => 'required|string',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/products');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $filename = time() . '_' . uniqid() . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $filename);
+            $validated['image'] = 'uploads/products/' . $filename;
+        }
 
         $validated['is_available'] = $request->has('is_available') ? 1 : 0;
 
@@ -52,10 +109,24 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,category_id',
-            'name' => 'required|string|max:100',
+            'name' => 'required|string',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,avif|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/products');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            if (!empty($product->image) && str_starts_with($product->image, 'uploads/products/') && file_exists(public_path($product->image))) {
+                @unlink(public_path($product->image));
+            }
+            $filename = time() . '_' . uniqid() . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $filename);
+            $validated['image'] = 'uploads/products/' . $filename;
+        }
 
         $validated['is_available'] = $request->has('is_available') ? 1 : 0;
 

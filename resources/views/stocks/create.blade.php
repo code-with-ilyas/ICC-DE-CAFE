@@ -1,110 +1,107 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="d-flex justify-content-center mt-5">
-    <div class="card shadow-sm p-4" style="width: 700px;">
-        <h3 class="mb-4 text-white">Add New Stock</h3>
+<div class="min-h-screen bg-slate-900 flex items-center justify-center p-6">
+    <div class="w-full max-w-3xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700">
 
-        {{-- Back Button --}}
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('stocks.index') }}" class="btn btn-success">Back</a>
+        {{-- Header --}}
+        <div class="px-8 py-6 border-b border-slate-700 flex justify-between items-center">
+
+            <a href="{{ route('stocks.index') }}"
+                class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Stock List
+            </a>
+
+
+
+            <button type="submit" form="stock-form"
+                class="px-6 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-slate-900 text-sm font-semibold rounded-lg shadow-md transition">
+                <i class="fas fa-save mr-1"></i> Create Stock
+            </button>
+
+
         </div>
 
-        <form action="{{ route('stocks.store') }}" method="POST">
+        {{-- Form --}}
+        <form id="stock-form" action="{{ route('stocks.store') }}" method="POST" class="p-8 space-y-6">
             @csrf
 
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="name" class="form-label">Name</label>
-                    <input type="text" name="name" id="name" class="form-control" required>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {{-- Name --}}
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-2">
+                        Name
+                    </label>
+                    <input type="text" name="name" id="name" required
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
                 </div>
 
-                <div class="col-md-6">
-                    <label for="quantity" class="form-label">Quantity</label>
-                    <input type="number" step="0.001" name="quantity" id="quantity" class="form-control" required>
-                    <small class="text-muted">Enter quantity in base unit (kg / pcs / liter)</small>
+                {{-- Quantity --}}
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-slate-300 mb-2">
+                        Quantity
+                    </label>
+                    <input type="number" step="0.001" name="quantity" id="quantity" required
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        Enter quantity in base unit (kg / pcs / liter)
+                    </p>
                 </div>
 
-                <div class="col-md-6">
-                    <label for="unit" class="form-label">Unit</label>
-                    <input type="text" name="unit" id="unit" class="form-control" placeholder="e.g. kg, pcs, liters" required>
+                {{-- Unit --}}
+                <div>
+                    <label for="unit" class="block text-sm font-medium text-slate-300 mb-2">
+                        Unit
+                    </label>
+                    <input type="text" name="unit" id="unit" required
+                        placeholder="e.g. kg, pcs, liters"
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
                 </div>
 
-                <div class="col-md-6">
-                    <label for="price" class="form-label">Price per Unit</label>
-                    <input type="number" step="0.01" name="price" id="price" class="form-control">
+                {{-- Price --}}
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-300 mb-2">
+                        Total Price
+                    </label>
+                    <input type="number" step="0.01" name="price" id="price"
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
                 </div>
 
-                <div class="col-12">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea name="description" id="description" class="form-control"></textarea>
-                </div>
             </div>
 
-            <div class="d-flex justify-content-end mt-3">
-                <button type="submit" class="btn btn-success">Create Stock</button>
+            {{-- Description --}}
+            <div>
+                <label for="description" class="block text-sm font-medium text-slate-300 mb-2">
+                    Description
+                </label>
+                <textarea name="description" id="description" rows="4"
+                    class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition"></textarea>
             </div>
+
         </form>
+
     </div>
 </div>
 
-{{-- Styling --}}
 <style>
-    .card {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 2px solid #00bcd4;
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
         border-radius: 10px;
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5);
     }
 
-    .form-control, .form-select, textarea {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 1px solid #00bcd4;
-        padding: 6px 10px;
+    ::-webkit-scrollbar-thumb {
+        background: #eab308;
+        border-radius: 10px;
     }
 
-    .form-control:focus, .form-select:focus, textarea:focus {
-        border-color: #00e5ff;
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        outline: none;
+    ::placeholder {
+        color: #64748b;
     }
-
-    label {
-        color: #ffffff;
-        font-weight: 500;
-    }
-
-    .btn-success {
-        background-color: #28a745;
-        border-color: #28a745;
-        color: #fff;
-        box-shadow: 0 0 8px rgba(0, 188, 212, 0.4);
-        padding: 6px 12px;
-        font-size: 0.9rem;
-    }
-
-    .btn-success:hover {
-        background-color: #218838;
-        border-color: #218838;
-    }
-
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-            rgba(0, 0, 0, 0) 0%,
-            rgba(0, 188, 212, 0.8) 20%,
-            #00bcd4 50%,
-            rgba(0, 188, 212, 0.8) 80%,
-            rgba(0, 0, 0, 0) 100%);
-        margin: 15px 0;
-    }
-    html, body {
-    overflow: hidden;
-    height: 100%;
-    width: 100%;
-}
 </style>
 @endsection

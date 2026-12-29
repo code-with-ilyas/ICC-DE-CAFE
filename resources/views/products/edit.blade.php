@@ -3,245 +3,112 @@
 @section('title', 'Edit Product')
 
 @section('content')
-<div class="card mx-auto my-5 py-4" style="max-width: 700px;">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <a href="{{ route('products.index') }}" class="btn btn-success me-2">Show Products List</a>
-        <div>
-            
-            <button type="submit" form="product-form" class="btn btn-success">Update Product</button>
+<div class="flex justify-center py-6 bg-white min-h-screen px-4">
+    <div class="w-full max-w-2xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6">
+
+        {{-- Header --}}
+        <div class="flex justify-between items-center mb-4">
+            <a href="{{ route('products.index') }}" 
+               class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Show Products List
+            </a>
+            <button type="submit" form="product-form" 
+                    class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-save mr-1"></i> Update Product
+            </button>
         </div>
-    </div>
-    <div class="card-body">
-        <form id="product-form" action="{{ route('products.update', $product->product_id) }}" method="POST">
+
+        <form id="product-form" action="{{ route('products.update', $product->product_id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="category_id" class="form-label">Category</label>
-                    <select class="form-select" id="category_id" name="category_id" required>
+            <hr class="border-slate-700">
+
+            {{-- Category & Name --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="category_id" class="block text-sm font-medium text-slate-300 mb-1">Category</label>
+                    <select id="category_id" name="category_id" required
+                            class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                         <option value="">Select Category</option>
                         @foreach($categories as $category)
-                        <option value="{{ $category->category_id }}" {{ (old('category_id', $product->category_id) == $category->category_id) ? 'selected' : '' }}>
+                        <option value="{{ $category->category_id }}" {{ old('category_id', $product->category_id) == $category->category_id ? 'selected' : '' }}>
                             {{ $category->name }}
                         </option>
                         @endforeach
                     </select>
                     @error('category_id')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label for="name" class="form-label">Product Name</label>
-                    <input type="text" class="form-control" id="name" name="name" required maxlength="100" value="{{ old('name', $product->name) }}">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-1">Product Name</label>
+                    <input type="text" id="name" name="name" required
+                           value="{{ old('name', $product->name) }}"
+                           class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                           placeholder="Enter product name (unlimited characters)">
                     @error('name')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea class="form-control" id="description" name="description" rows="3">{{ old('description', $product->description) }}</textarea>
+            {{-- Description & Price --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="description" class="block text-sm font-medium text-slate-300 mb-1">Description</label>
+                    <textarea id="description" name="description" rows="3"
+                              class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                              placeholder="Enter description">{{ old('description', $product->description) }}</textarea>
                     @error('description')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label for="price" class="form-label">Price</label>
-                    <input type="number" step="0.01" class="form-control" id="price" name="price" required value="{{ old('price', $product->price) }}">
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-300 mb-1">Price</label>
+                    <input type="number" step="0.01" id="price" name="price" required
+                           value="{{ old('price', $product->price) }}"
+                           class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                     @error('price')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="is_available" name="is_available" value="1" {{ old('is_available', $product->is_available) ? 'checked' : '' }}>
-                    <label class="form-check-label" for="is_available">
-                        Is Available
-                    </label>
+            {{-- Product Image --}}
+            <div>
+                <label for="image" class="block text-sm font-medium text-slate-300 mb-1">Product Image (Optional)</label>
+                <div class="flex items-center gap-4 mb-2">
+                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-16 h-16 rounded-xl object-cover border border-yellow-500/40">
+                    <input type="file" id="image" name="image" accept="image/*"
+                           class="flex-1 bg-slate-700 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-yellow-500 file:text-slate-900 file:font-semibold">
                 </div>
+                @error('image')
+                    <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
+                @enderror
             </div>
+
+            {{-- Availability --}}
+            <h5 class="text-white font-semibold mt-4 mb-2">Availability</h5>
+            <hr class="border-slate-700 mb-2">
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="is_available" name="is_available" value="1" 
+                       class="w-4 h-4 text-yellow-500 bg-slate-700 border-slate-600 rounded focus:ring-2 focus:ring-yellow-500" 
+                       {{ old('is_available', $product->is_available) ? 'checked' : '' }}>
+                <label for="is_available" class="text-slate-300 text-sm">Available</label>
+            </div>
+
         </form>
     </div>
 </div>
 
 <style>
-       /* Add this to your style section */
-.card-header {
-    border-bottom: 2px solid #00bcd4 !important;
-    /* Optional: Add some padding at the bottom to give more space */
-    padding-bottom: 8px !important;
-}
-
-/* If you want the same styling in dark theme */
-.dark-theme .card-header {
-    border-bottom: 2px solid #00bcd4 !important;
-}
-    .dark-theme .card {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
-        border: 2px solid #00bcd4 !important;
-        /* Teal Blue Border */
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5) !important;
-        /* Light glow */
-    }
-/* Bright light blue horizontal rule */
-hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg, 
-                   rgba(0,0,0,0) 0%, 
-                   rgba(0, 188, 212, 0.8) 20%, 
-                   #00bcd4 50%, 
-                   rgba(0, 188, 212, 0.8) 80%, 
-                   rgba(0,0,0,0) 100%);
-        margin: 15px 0;
-    }
-
-    /* Dark theme form fields */
-    .dark-theme .form-control {
-        background-color: #2a2a2a;
-        /* Dark background */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
-    }
-
-    .dark-theme .form-control:focus {
-        border-color: #00e5ff;
-        /* Brighter light blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect on focus */
-        outline: none;
-        /* Remove default outline */
-    }
-
-    /* Dark theme label */
-    .dark-theme label {
-        color: #ffffff;
-        /* White text for labels */
-    }
-
-    /* Dark theme for order items section */
-    .dark-theme #order-items-container {
-        background-color: #2a2a2a;
-        /* Dark background for Order Items section */
-        padding: 10px;
-        border-radius: 8px;
-        /* Rounded corners */
-    }
-
-    /* Light blue borders for order item fields */
-    .dark-theme #order-items-container .order-item .form-control,
-    .dark-theme #order-items-container .order-item .form-select {
-        background-color: #2a2a2a;
-        /* Dark background for fields */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
-        box-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
-        /* Light glow effect */
-    }
-
-    /* Focus effect for order item fields */
-    .dark-theme #order-items-container .order-item .form-control:focus,
-    .dark-theme #order-items-container .order-item .form-select:focus {
-        border-color: #00e5ff;
-        /* Brighter light blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect on focus */
-        outline: none;
-        /* Remove default outline */
-    }
-
-    /* Dark theme table styles */
-    .dark-theme table.table-bordered {
-        border: 2px solid #00bcd4;
-        /* Light blue border for table */
-    }
-
-    .dark-theme table.table-bordered th,
-    .dark-theme table.table-bordered td {
-        border: 1px solid #00bcd4;
-        /* Light blue border for table cells */
-        color: #e0e0e0;
-        /* Light gray text */
-        background-color: #2a2a2a;
-        /* Dark background for table cells */
-    }
-
-    .dark-theme table.table-bordered thead {
-        background-color: #1f1f1f;
-        /* Darker background for table header */
-        color: #00bcd4;
-        /* Light blue text for table header */
-    }
-
-    /* Dark theme select dropdown styles */
-    .dark-theme .form-select {
-        background-color: #2a2a2a;
-        /* Dark background */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
-    }
-
-    .dark-theme .form-select:focus {
-        border-color: #00e5ff;
-        /* Brighter blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect */
-        outline: none;
-        /* Remove default outline */
-    }
-
-
-
-/* Total container styling */
-.bg-total-container {
-    background-color: rgb(8, 3, 78); /* Your theme color */
-    border: 1px solid #00bcd4 !important; /* Matching your theme border */
-    box-shadow: 0 0 5px rgba(0, 188, 212, 0.5) !important; /* Glow effect */
-}
-
-/* Dark theme specific styles */
-.dark-theme .bg-total-container {
-    background-color: rgb(8, 3, 78); /* Dark theme color */
-    border: 1px solid #00bcd4 !important;
-    box-shadow: 0 0 5px rgba(0, 188, 212, 0.5) !important;
-}
-
-/* Ensure text is white in both themes */
-.bg-total-container h6,
-.bg-total-container #total-amount {
-    color: white !important;
-}
-/* Outline for Total field container */
-.bg-total-container,
-.dark-theme .bg-total-container {
-    border: 2px solid #33eaff !important; /* Brighter light blue outline */
-    box-shadow: 0 0 5px rgba(51, 234, 255, 0.6); /* Optional glow */
-    border-radius: 6px; /* Smooth corners */
-}
-
-/* Outline for Order Items container */
-#order-items-container,
-.dark-theme #order-items-container {
-    border: 2px solid #33eaff; /* Brighter light blue outline */
-    box-shadow: 0 0 5px rgba(51, 234, 255, 0.6); /* Optional glow */
-    border-radius: 6px; /* Optional: rounded edges */
-    padding: 10px;
-}
-
-    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+    ::placeholder { color: #64748b; }
+    select option { background-color: #1e293b; color: white; }
 </style>
 @endsection

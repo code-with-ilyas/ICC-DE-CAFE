@@ -44,11 +44,11 @@ class IngredientcalculationController extends Controller
 
         $orders = $query->get();
 
-        // RULES (grams)
+        // RULES (grams) — matched to old system
         $rules = [
-            'cheese'  => ['small' => 10, 'medium' => 20, 'large' => 30],
-            'chicken' => ['small' => 40, 'medium' => 60, 'large' => 80],
-            'fries'   => ['plate' => 50, 'with_burger' => 20],
+            'cheese'  => ['small' => 100, 'medium' => 150, 'large' => 200],
+            'chicken' => ['small' => 100, 'medium' => 150, 'large' => 200],
+            'fries'   => ['plate' => 200, 'with_burger' => 30],
         ];
 
         $ingredients = [];
@@ -68,7 +68,7 @@ class IngredientcalculationController extends Controller
             foreach ($order->items as $item) {
                 $name = strtolower($item->product->name);
 
-                // 🍕 Pizza → Cheese + Chicken
+                // Pizza → Cheese + Chicken
                 if (str_contains($name, 'pizza')) {
                     $size = $this->detectSize($name);
 
@@ -83,7 +83,7 @@ class IngredientcalculationController extends Controller
                     $this->addIngredient($monthlySummary[$month], 'chicken', $size, $chickenAmount);
                 }
 
-                // 🍟 Fries
+                // Fries
                 if (str_contains($name, 'fries')) {
                     $type = $this->isWithBurger($order, $item)
                         ? 'with_burger'

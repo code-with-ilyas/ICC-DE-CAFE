@@ -2,210 +2,885 @@
 <html>
 
 <head>
-    <title>ICC DE CAFE</title>
+    <title>{{ \App\Models\CafeSetting::brandName() }}</title>
+    <link rel="icon" type="image/png" href="{{ \App\Models\CafeSetting::faviconUrl() }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: rgb(86, 90, 95);
-            color: white;
+        * {
+            box-sizing: border-box;
         }
 
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            margin: 20px;
+            background-color: rgb(86, 90, 95);
+            color: #000;
+        }
+
+        .receipt {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #000;
+            color: #000;
+        }
+
+        /* Header and Logo */
+        .header {
+            text-align: center;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+
+        .logo-wrapper {
+            margin: 0;
+            padding: 0;
+            line-height: 0;
+            text-align: center;
+        }
+
+        .brand-logo {
+            display: block;
+            width: auto;
+            max-width: 180px;
+            max-height: 75px;
+            height: auto;
+            margin: 0 auto;
+            padding: 0;
+            object-fit: contain;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            margin: 3px 0;
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.25;
+        }
+
+        .logo-wrapper+p {
+            margin-top: 0;
+        }
+
+        /* Order Type Selector */
+        .order-type-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0 5px;
+            flex-wrap: wrap;
+        }
+
+        .order-type-selector label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border: 2px solid #000;
+            background: transparent;
+            color: #000;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .order-type-selector label:hover {
+            background: #e0e0e0;
+        }
+
+        .order-type-selector input[type="radio"] {
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #000;
+        }
+
+        .order-type-selector .selected-label {
+            background: #e0e0e0;
+            color: #000;
+        }
+
+        /* Delivery Address Input */
+        .delivery-input-section {
+            display: none;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #000;
+            background: #f9f9f9;
+            text-align: left;
+        }
+
+        .delivery-input-section.active {
+            display: block;
+        }
+
+        .delivery-input-section label {
+            display: block;
+            margin-bottom: 5px;
+            color: #000;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .delivery-input-section textarea {
+            display: block;
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            border: 2px solid #000;
+            background: #fff;
+            color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            font-weight: 900;
+            resize: vertical;
+        }
+
+        .delivery-input-section textarea:focus {
+            outline: none;
+            background: #f5f5f5;
+        }
+
+        /* Order Type Badge */
+        .order-type-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border: 2px solid #000;
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        /* Bill Information */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 12px;
+            margin: 8px 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            padding: 3px 0;
+            border-bottom: 1px dotted #000;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 0;
+        }
+
+        .info-row .label {
+            color: #000;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .info-row .value {
+            color: #000;
+            font-weight: 900;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .divider {
+            border-top: 1px dashed #000;
+            margin: 8px 0;
+        }
+
+        /* Delivery Information on Receipt */
+        .delivery-info {
+            display: none;
+            margin: 8px 0;
+            padding: 8px;
+            border: 1px dashed #000;
+            border-radius: 3px;
+            background: #f9f9f9;
+        }
+
+        .delivery-info.visible {
+            display: block;
+        }
+
+        .delivery-info .delivery-label {
+            display: block;
+            margin-bottom: 4px;
+            color: #000;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .delivery-info .delivery-address {
+            color: #000;
+            font-size: 12px;
+            font-weight: 900;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        /* Items Table */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            table-layout: fixed;
             font-size: 12px;
-        }
-
-        th,
-        td {
-            padding: 5px;
-            text-align: left;
-            border: 1px solid #000;
-        }
-
-        .no-print {
-            margin-top: 20px;
-        }
-
-        .card {
-            border: 1px solid #000;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-            background-color: #ffffff;
-            color: black;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .discount-input {
-            margin: 10px 0;
-            padding: 5px;
-            width: 100px;
-        }
-
-        .apply-discount-btn {
-            padding: 5px 10px;
-           
-            color: black;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
             font-weight: bold;
         }
 
-        @media print {
+        table th {
+            padding: 4px 2px;
+            border-bottom: 1px dashed #000;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 900;
+        }
 
-            .no-print,
-            .discount-controls {
-                display: none;
+        table td {
+            padding: 4px 2px;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .item-name {
+            width: 46%;
+            text-align: left;
+        }
+
+        .item-price {
+            width: 19%;
+            text-align: right;
+        }
+
+        .item-qty {
+            width: 12%;
+            text-align: center;
+        }
+
+        .item-amount {
+            width: 23%;
+            text-align: right;
+        }
+
+        /* Totals */
+        .totals {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #000;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 3px 0;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .total-row.discount {
+            color: #000;
+            font-size: 13px;
+        }
+
+        .total-row.grand-total {
+            margin-top: 5px;
+            padding-top: 8px;
+            border-top: 2px solid #000;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #000;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .footer p {
+            margin: 3px 0;
+        }
+
+        /* Print Button */
+        .no-print {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .no-print button {
+            padding: 15px 50px;
+            border: 3px solid #000;
+            border-radius: 4px;
+            background-color: rgb(241, 16, 16);
+            color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .no-print button:hover {
+            background-color: #ff4444;
+        }
+
+        /* Responsive Layout */
+        @media screen and (max-width: 420px) {
+            body {
+                margin: 8px;
+            }
+
+            .receipt {
+                padding: 10px;
+            }
+
+            .brand-logo {
+                max-width: 160px;
+                max-height: 70px;
+            }
+
+            .info-grid {
+                gap: 2px 8px;
+            }
+
+            .info-row {
+                font-size: 11px;
+            }
+
+            .order-type-selector {
+                gap: 5px;
+            }
+
+            .order-type-selector label {
+                padding: 5px 7px;
+                font-size: 11px;
+            }
+        }
+
+        /* Printing */
+        @media print {
+            @page {
+                margin: 3mm;
             }
 
             body {
                 margin: 0;
-                padding: 10px;
-                font-size: 12px;
-                background-color: white;
-                color: black;
+                padding: 0;
+                background: #fff;
+                color: #000;
             }
 
-            .container,
-            .card {
+            .receipt {
                 width: 100%;
+                max-width: 100%;
+                margin: 0;
+                padding: 5px;
                 border: none;
+                background: #fff;
+                color: #000;
+            }
+
+            .no-print,
+            .order-type-selector,
+            .delivery-input-section {
+                display: none !important;
+            }
+
+            .header {
+                padding-bottom: 6px;
+                margin-bottom: 6px;
+            }
+
+            .logo-wrapper {
+                margin: 0;
                 padding: 0;
-                box-shadow: none;
-                margin-bottom: 5px;
+                line-height: 0;
+            }
+
+            .brand-logo {
+                max-width: 180px;
+                max-height: 75px;
+                margin: 0 auto;
+            }
+
+            .logo-wrapper+p {
+                margin-top: 0 !important;
+            }
+
+            .header p {
+                margin: 2px 0;
+            }
+
+            .delivery-info {
+                display: none !important;
+            }
+
+            .delivery-info.visible {
+                display: block !important;
+                padding: 6px;
+                border: 1px dashed #000 !important;
+                background: #fff !important;
+            }
+
+            * {
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
             table {
+                font-size: 12px;
+            }
+
+            .total-row.grand-total {
+                font-size: 19px;
+            }
+
+            .info-row {
                 font-size: 11px;
+            }
+
+            .footer {
+                font-size: 12px;
+            }
+
+            tr,
+            .total-row,
+            .info-row {
+                break-inside: avoid;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="card" style="text-align: center; padding: 5px;">
-            <img class="rounded-circle" src="{{ asset('admin_assets/img/GreenBurger.png') }}" alt="Logo" style="width: 100px; height: 100px; margin-bottom: 4px;">
-            <h4 style="margin: 0;">ICC 2 Filling Station Basnak Drosh Chitral</h4>
-            <br>
-            <h4 style="margin: 0;">MOBILE NUMBER: 03250206666</h4>
-            <h5 style="margin: 5px 0;">Customer Copy</h5>
-        </div>
+    @php
+        $receiptAddress = \App\Models\CafeSetting::get('cafe_address', 'ICC 2 Filling Station Near Lawi Sheshu Pull Tehsil Drosh District Lower Chitral');
+        $receiptPhone = \App\Models\CafeSetting::get('cafe_phone', '0325-0206666');
+        $receiptNote = \App\Models\CafeSetting::get('receipt_header_note', 'Customer Copy');
+        $receiptFooter = \App\Models\CafeSetting::get('receipt_footer_message', 'Thank You for your kind visit.');
+        $receiptPowered = \App\Models\CafeSetting::get('receipt_powered_by', 'Powered by : M.ilyas');
+        $receiptPoweredContact = \App\Models\CafeSetting::get('receipt_powered_contact', 'Contact : 03497871912');
+        $receiptPaperWidth = \App\Models\CafeSetting::get('receipt_paper_width', '80mm');
+    @endphp
+    <div class="receipt" style="{{ $receiptPaperWidth === '58mm' ? 'max-width: 280px;' : '' }}">
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between;">
-                <p><strong>Date:</strong> {{ $order->created_at->format('d-m-Y') }}</p>
-                <p><strong>Time:</strong> <span id="currentTime"></span></p>
+        <!-- Header -->
+        <div class="header">
+
+            <!-- Cafe Logo -->
+            <div class="logo-wrapper">
+                <img
+                    src="{{ \App\Models\CafeSetting::logoUrl() }}"
+                    alt="{{ \App\Models\CafeSetting::brandName() }} Logo"
+                    class="brand-logo">
             </div>
-        </div>
 
-        <div class="card">
-            <p><strong>Customer Name:</strong> {{ $order->customer_name }}</p>
-            <p><strong>Table Number:</strong> {{ $order->table_number }}</p>
-            <p><strong>Order ID:</strong> {{ $order->id }}</p>
+            <p>
+                ADDRESS: {{ $receiptAddress }}
+            </p>
 
-            {{-- Discount Form --}}
-            <form method="POST" action="{{ route('orders.applyDiscount', $order->id) }}" class="discount-controls no-print" style="margin-bottom: 10px;">
-                @csrf
-                <label for="discountAmount" style="font-weight: bold;">Discount:</label>
-                <input type="number" id="discountAmount" name="discount" class="discount-input" placeholder="Amount" min="0" step="0.01">
-                <button type="submit" class="apply-discount-btn">Apply</button>
-            </form>
+            <p style="font-size: 11px;">
+                Contact: {{ $receiptPhone }}
+            </p>
 
-            @if(session('success'))
-            <p style="color: green; font-weight: bold;">{{ session('success') }}</p>
-            @endif
+            <p style="font-size: 12px; margin-top: 5px;">
+                {{ $receiptNote }}
+            </p>
 
-            @if(session('error'))
-            <p style="color: red; font-weight: bold;">{{ session('error') }}</p>
-            @endif
+            <!-- Bill Info -->
+            <div class="info-grid">
 
+                <div class="info-row">
+                    <span class="label">Bill #:</span>
+                    <span class="value">{{ $order->id }}</span>
+                </div>
 
+                <div class="info-row">
+                    <span class="label">Date:</span>
+                    <span class="value">{{ $order->created_at->format('d-m-Y') }}</span>
+                </div>
 
+                <div class="info-row">
+                    <span class="label">Table:</span>
+                    <span class="value">{{ $order->table_number ?? 'N/A' }}</span>
+                </div>
 
+                <div class="info-row">
+                    <span class="label">Time:</span>
+                    <span class="value" id="currentTime"></span>
+                </div>
+
+                <div class="info-row">
+                    <span class="label">Waiter:</span>
+                    <span class="value">{{ $order->waiter_name ?? 'N/A' }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="label">Customer:</span>
+                    <span class="value">{{ $order->customer_name }}</span>
+                </div>
+
+            </div>
+
+            <!-- Delivery Info Display -->
+            <div class="delivery-info" id="deliveryInfoDisplay">
+                <span class="delivery-label">📍 DELIVERY ADDRESS:</span>
+                <span class="delivery-address" id="deliveryAddressDisplay">No address provided</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Items Table -->
+            <table>
+                <thead>
+                    <tr>
+                        <th class="item-name">Description</th>
+                        <th class="item-price">Price</th>
+                        <th class="item-qty">Qty</th>
+                        <th class="item-amount">Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @php $counter = 1; @endphp
+
+                    @foreach($order->orderItems as $item)
+                    @php $subtotal = $item->price * $item->quantity; @endphp
+
+                    <tr>
+                        <td class="item-name">
+                            {{ $counter++ }}) {{ $item->product->name ?? 'Unknown' }}
+                        </td>
+
+                        <td class="item-price">
+                            {{ number_format($item->price, 0) }}
+                        </td>
+
+                        <td class="item-qty">
+                            {{ $item->quantity }}
+                        </td>
+
+                        <td class="item-amount">
+                            {{ number_format($subtotal, 0) }}
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+            <div class="divider"></div>
+
+            <!-- Totals -->
             @php
             $subtotal_sum = $order->orderItems->sum(fn($item) => $item->price * $item->quantity);
-            $discount = $order->discount ?? 0;
-            $grand_total = $subtotal_sum - $discount;
+
+            $discountPercent = $order->discount ?? 0;
+
+            $discountAmount = ($subtotal_sum * $discountPercent) / 100;
+
+            if ($discountAmount > $subtotal_sum) {
+            $discountAmount = $subtotal_sum;
+            }
+
+            $totalItemDiscount = $order->orderItems->sum('discount_amount');
+            $taxAmt = (float) ($order->tax_amount ?? 0);
+            $serviceAmt = (float) ($order->service_charge_amount ?? 0);
+
+            $grand_total = $subtotal_sum - $totalItemDiscount - $discountAmount + $taxAmt + $serviceAmt;
             @endphp
 
-            <div class="card" style="overflow-x: auto;">
-                <table>
-                    <thead style="background-color:rgb(230, 31, 31);">
-                        <tr>
-                            <th>S.No</th>
-                            <th>Product</th>
-                            <th style="text-align: center;">Qty</th>
-                            <th style="text-align: center;">U Price</th>
-                            <th style="text-align: center;">Sub Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($order->orderItems as $item)
-                        @php $subtotal = $item->price * $item->quantity; @endphp
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $item->product->name ?? 'Unknown Product' }}</td>
-                            <td style="text-align: center;">{{ $item->quantity }}</td>
-                            <td style="text-align: center;">{{ number_format($item->price, 2) }}</td>
-                            <td style="text-align: center;">{{ number_format($subtotal, 2) }}</td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                    <tfoot>
+            <div class="totals">
 
-                        @if($discount > 0)
-                        <tr>
-                            <td colspan="4" style="text-align: left; font-weight: bold;">Special Discount:</td>
-                            <td style="text-align: center; color: red;">-{{ number_format($discount, 2) }}</td>
-                        </tr>
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span>{{ number_format($subtotal_sum, 0) }}</span>
+                </div>
+
+                @if($discountAmount > 0 || $totalItemDiscount > 0)
+                <div class="total-row discount">
+                    <span>Discount ({{ $discountPercent }}%)</span>
+                    <span>- {{ number_format($discountAmount + $totalItemDiscount, 0) }}</span>
+                </div>
+                @endif
+
+                @if($taxAmt > 0)
+                <div class="total-row">
+                    <span>GST / Tax</span>
+                    <span>+ {{ number_format($taxAmt, 0) }}</span>
+                </div>
+                @endif
+
+                @if($serviceAmt > 0)
+                <div class="total-row">
+                    <span>Service Charge</span>
+                    <span>+ {{ number_format($serviceAmt, 0) }}</span>
+                </div>
+                @endif
+
+                <div class="total-row grand-total">
+                    <span>Grand Total</span>
+                    <span>{{ number_format($grand_total, 0) }}</span>
+                </div>
+
+                @if(!empty($order->payment_method))
+                <div class="total-row" style="font-size: 11px; margin-top: 4px;">
+                    <span>Payment ({{ strtoupper($order->payment_method) }})</span>
+                    <span>
+                        @if(($order->cash_received ?? 0) > 0)
+                            Paid {{ number_format($order->cash_received, 0) }}
+                            @if(($order->change_returned ?? 0) > 0)
+                                | Chg {{ number_format($order->change_returned, 0) }}
+                            @endif
+                        @else
+                            {{ strtoupper($order->payment_status ?? 'PAID') }}
                         @endif
+                    </span>
+                </div>
+                @endif
 
-                        <tr>
-                            <td colspan="4" style="text-align: left; font-weight: bold;">Total Amount:</td>
-                            <td style="font-weight: bold; text-align: center;">{{ number_format($grand_total, 2) }}</td>
-                        </tr>
-                    </tfoot>
-
-                </table>
             </div>
 
-            <div class="no-print" style="text-align: center; margin-top: 20px;">
-                <button onclick="printAndRedirect()" style="padding: 10px 370px; background-color: rgb(241, 16, 16); color: black; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Print</button>
+            <!-- Footer -->
+            <div class="footer">
+                <p>{{ $receiptFooter }}</p>
+                @if(!empty($receiptPowered))
+                    <p style="font-size: 11px; margin-top: 5px;">{{ $receiptPowered }}</p>
+                @endif
+                @if(!empty($receiptPoweredContact))
+                    <p style="font-size: 11px;">{{ $receiptPoweredContact }}</p>
+                @endif
             </div>
 
+        </div>
+
+        @if(session('success'))
+        <p style="color: green; font-weight: bold; text-align: center; font-family: 'Courier New', Courier, monospace;">
+            {{ session('success') }}
+        </p>
+        @endif
+
+        @if(session('error'))
+        <p style="color: red; font-weight: bold; text-align: center; font-family: 'Courier New', Courier, monospace;">
+            {{ session('error') }}
+        </p>
+        @endif
+
+        <!-- Print Button -->
+        <div class="no-print" style="text-align: center;">
+            <button onclick="printBill()">PRINT BILL</button>
         </div>
 
         <script>
+            let deliveryAddress = '';
+
             function updateCurrentTime() {
                 const now = new Date();
+
                 const timeString = now.toLocaleTimeString('en-US', {
                     hour: '2-digit',
                     minute: '2-digit',
                     hour12: true
                 });
+
                 document.getElementById('currentTime').textContent = timeString;
             }
 
+            function updateOrderType(input) {
+
+                const labels = document.querySelectorAll('.order-option-label');
+
+                labels.forEach(label => {
+                    label.classList.remove('selected-label');
+                    label.setAttribute('data-selected', '');
+                });
+
+                if (input.checked) {
+
+                    input.parentElement.classList.add('selected-label');
+
+                    input.parentElement.setAttribute(
+                        'data-selected',
+                        input.value
+                    );
+
+                    document.getElementById('orderTypeBadge').textContent =
+                        input.value;
+
+                    const deliveryInputSection =
+                        document.getElementById('deliveryInputSection');
+
+                    const deliveryInfoDisplay =
+                        document.getElementById('deliveryInfoDisplay');
+
+                    const deliveryAddressDisplay =
+                        document.getElementById('deliveryAddressDisplay');
+
+                    const deliveryAddressInput =
+                        document.getElementById('deliveryAddress');
+
+                    deliveryInfoDisplay.classList.remove('visible');
+
+                    deliveryInfoDisplay.style.display = 'none';
+
+                    if (input.value === 'Delivery') {
+
+                        deliveryInputSection.classList.add('active');
+
+                        deliveryInputSection.style.display = 'block';
+
+                        deliveryInfoDisplay.classList.add('visible');
+
+                        deliveryInfoDisplay.style.display = 'block';
+
+                        deliveryAddressInput.addEventListener(
+                            'input',
+                            function() {
+
+                                deliveryAddress = this.value;
+
+                                if (this.value.trim() !== '') {
+
+                                    deliveryAddressDisplay.textContent =
+                                        this.value;
+
+                                } else {
+
+                                    deliveryAddressDisplay.textContent =
+                                        'No address provided';
+                                }
+                            }
+                        );
+
+                        if (deliveryAddressInput.value.trim() !== '') {
+
+                            deliveryAddressDisplay.textContent =
+                                deliveryAddressInput.value;
+
+                        } else {
+
+                            deliveryAddressDisplay.textContent =
+                                'No address provided';
+                        }
+
+                    } else {
+
+                        deliveryInputSection.classList.remove('active');
+
+                        deliveryInputSection.style.display = 'none';
+
+                        deliveryInfoDisplay.classList.remove('visible');
+
+                        deliveryInfoDisplay.style.display = 'none';
+                    }
+                }
+            }
+
             updateCurrentTime();
+
             setInterval(updateCurrentTime, 60000);
 
-            function printAndRedirect() {
+            window.onload = function() {
+
                 updateCurrentTime();
+
+                const selectedInput =
+                    document.querySelector(
+                        'input[name="order_option"]:checked'
+                    );
+
+                if (selectedInput) {
+
+                    updateOrderType(selectedInput);
+
+                } else {
+
+                    const defaultInput =
+                        document.querySelector(
+                            'input[name="order_option"][value="Dine In"]'
+                        );
+
+                    if (defaultInput) {
+
+                        defaultInput.checked = true;
+
+                        updateOrderType(defaultInput);
+                    }
+                }
+            };
+
+            function printBill() {
+
+                const deliveryRadio =
+                    document.querySelector(
+                        'input[name="order_option"][value="Delivery"]'
+                    );
+
+                const deliveryInfoDisplay =
+                    document.getElementById('deliveryInfoDisplay');
+
+                if (deliveryRadio && deliveryRadio.checked) {
+
+                    const addressInput =
+                        document.getElementById('deliveryAddress');
+
+                    if (addressInput.value.trim() === '') {
+
+                        alert(
+                            '⚠️ Please enter the delivery address before printing.'
+                        );
+
+                        addressInput.focus();
+
+                        return;
+                    }
+
+                    deliveryInfoDisplay.classList.add('visible');
+
+                    deliveryInfoDisplay.style.display = 'block';
+
+                } else {
+
+                    deliveryInfoDisplay.classList.remove('visible');
+
+                    deliveryInfoDisplay.style.display = 'none';
+                }
+
                 window.print();
-                setTimeout(() => window.location.href = '/orders', 500);
-                window.onafterprint = () => window.location.href = '/orders';
             }
+
+            window.onafterprint = function() {
+
+                if (window.opener) {
+
+                    window.opener.location.href =
+                        "{{ route('orders.index') }}";
+
+                    window.close();
+
+                } else {
+
+                    window.location.href =
+                        "{{ route('orders.index') }}";
+                }
+            };
         </script>
+
 </body>
 
 </html>

@@ -1,323 +1,432 @@
+
 @extends('layouts.auth')
 
 @section('content')
-<div class="d-flex justify-content-center py-2">
-    <form action="{{ route('orders.update', $order->id) }}" method="POST" style="width: 90%; max-height: 85vh; overflow-y: auto;" class="card shadow-sm">
+<div class="flex justify-center py-6 bg-white-900 min-h-screen">
+    <form action="{{ route('orders.update', $order->id) }}" method="POST"
+        class="w-full max-w-5xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6 overflow-y-auto"
+        style="max-height: 85vh;">
         @csrf
         @method('PUT')
 
-        <div class="card-header d-flex justify-content-between align-items-center py-2 px-3">
-            <a href="{{ route('orders.index') }}" class="btn btn-success btn-sm">Show Orders List</a>
-            <button type="submit" class="btn btn-sm btn-success">
-                <i class="fas fa-save me-1"></i>Update Order
+        {{-- Header --}}
+        <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-6">
+            <a href="{{ route('orders.index') }}"
+                class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Show Orders List
+            </a>
+            <button type="submit"
+                class="px-5 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition flex items-center gap-2 shadow-md">
+                <i class="fas fa-save"></i> Update Order
             </button>
         </div>
 
-        <div class="card-body py-2 px-3">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="customer_name" class="form-label small">Customer Name</label>
-                    <input type="text" class="form-control form-control-sm" id="customer_name" name="customer_name" value="{{ old('customer_name', $order->customer_name) }}" required>
-                </div>
-                <div class="col-md-6">
-                    <label for="table_number" class="form-label small">Table Number</label>
-                    <input type="text" class="form-control form-control-sm" id="table_number" name="table_number" value="{{ old('table_number', $order->table_number) }}">
-                </div>
+        {{-- Customer & Table --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+                <label for="customer_name" class="block text-slate-300 text-sm font-medium mb-2">Customer Name</label>
+                <input type="text" id="customer_name" name="customer_name"
+                    value="{{ old('customer_name', $order->customer_name) }}"
+                    required
+                    class="w-full px-4 py-2.5 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
             </div>
-
-            <div class="mb-3 border rounded p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0 text-white">Order Items</h6>
-                    <button type="button" id="add-item" class="btn btn-sm btn-success">
-                        <i class="fas fa-plus"></i> Add Item
-                    </button>
-                </div>
-
-                <hr>
-
-                <div id="order-items-container">
-                    @foreach($order->items as $index => $item)
-                    <div class="order-item row g-2 align-items-center mb-2">
-                        <div class="col-md-5">
-                            <select class="form-select form-select-sm product-select" name="items[{{ $index }}][product_id]" required>
-                                <option value="">Select Product</option>
-                                @foreach($products as $product)
-                                <option value="{{ $product->product_id }}" data-price="{{ $product->price }}"
-                                    @if($item->product_id == $product->product_id) selected @endif>
-                                    {{ $product->name }} - {{ number_format($product->price, 2) }}
-                                </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <input type="number" class="form-control form-control-sm quantity" name="items[{{ $index }}][quantity]" min="1" value="{{ $item->quantity }}" required>
-                        </div>
-                        <div class="col-md-3">
-                            <input type="text" class="form-control form-control-sm subtotal" readonly value="{{ number_format($item->subtotal, 2) }}PKR">
-                            <input type="hidden" class="hidden-subtotal" name="items[{{ $index }}][subtotal]" value="{{ $item->subtotal }}">
-                        </div>
-                        <div class="col-md-1">
-                            <button type="button" class="btn btn-sm btn-danger remove-item w-100 d-flex align-items-center justify-content-center" title="Remove Item" style="height: 31px;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
-                                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
+            <div>
+                <label for="table_number" class="block text-slate-300 text-sm font-medium mb-2">Table Number</label>
+                <input type="text" id="table_number" name="table_number"
+                    value="{{ old('table_number', $order->table_number) }}"
+                    class="w-full px-4 py-2.5 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
             </div>
-
-             <div class="row justify-content-end mt-3">
-                    <div class="col-md-4">
-                        <div class="bg-total-container p-2 rounded">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0">Grand Total :</h6>
-                                <span id="total-amount" class="fw-bold">RS = 0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
         </div>
+
+        <div>
+            <label for="waiter_name" class="block text-slate-300 text-sm font-medium mb-2">Waiter Name</label>
+            <input type="text" id="waiter_name" name="waiter_name"
+                value="{{ old('waiter_name', $order->waiter_name ?? '') }}"
+                class="w-full px-4 py-2.5 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+        </div>
+
+        <br>
+
+        {{-- Order Items Section --}}
+        <div class="border border-yellow-500/30 rounded-xl p-4 mb-6 bg-slate-800">
+            <div class="flex justify-between items-center mb-3">
+                <h6 class="text-slate-300 font-semibold text-sm flex items-center gap-2">
+                    <i class="fas fa-shopping-cart text-yellow-500"></i> Order Items
+                </h6>
+                <button type="button" id="add-item"
+                    class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition flex items-center gap-2 shadow-md">
+                    <i class="fas fa-plus"></i> Add Item
+                </button>
+            </div>
+            <hr class="border-slate-700 mb-4">
+
+            <div id="order-items-container" class="space-y-3">
+                @foreach($order->items as $index => $item)
+                <div class="order-item grid grid-cols-12 gap-3 items-center" data-item-id="{{ $item->id }}">
+                    <div class="col-span-5 relative">
+                        <!-- Search Input -->
+                        <input type="text"
+                            class="product-search w-full px-3 py-2 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                            placeholder="Search products..."
+                            value="{{ $item->product->name ?? '' }}"
+                            autocomplete="off">
+
+                        <!-- Hidden Select for storing product_id -->
+                        <select class="product-select hidden" name="items[{{ $index }}][product_id]" required>
+                            <option value="">Select Product</option>
+                            @foreach($products as $product)
+                            <option value="{{ $product->product_id }}" data-price="{{ $product->price }}"
+                                @if($item->product_id == $product->product_id) selected @endif>
+                                {{ $product->name }} - Rs {{ number_format($product->price, 2) }}
+                            </option>
+                            @endforeach
+                        </select>
+
+                        <!-- Search Results Dropdown -->
+                        <div class="product-search-results absolute top-full left-0 w-full bg-slate-700 border border-slate-600 rounded-lg shadow-lg mt-1 z-50 max-h-48 overflow-y-auto hidden"></div>
+
+                        <!-- Hidden fields for product data -->
+                        <input type="hidden" class="product-name" name="items[{{ $index }}][product_name]" value="{{ $item->product->name ?? '' }}">
+                        <input type="hidden" class="product-price" name="items[{{ $index }}][price]" value="{{ $item->price ?? 0 }}">
+                        
+                        <!-- Hidden field to track existing items -->
+                        <input type="hidden" class="item-id" name="items[{{ $index }}][id]" value="{{ $item->id }}">
+                        
+                        <!-- Flag to identify this is an existing item -->
+                        <input type="hidden" class="is-existing" value="1">
+                    </div>
+
+                    <div class="col-span-2">
+                        <input type="number"
+                            class="quantity w-full px-3 py-2 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                            name="items[{{ $index }}][quantity]"
+                            min="1"
+                            value="{{ $item->quantity }}"
+                            required>
+                    </div>
+
+                    <div class="col-span-2">
+                        <input type="text"
+                            class="price w-full px-3 py-2 text-sm bg-slate-700 border border-slate-600 text-slate-300 rounded-lg"
+                            readonly
+                            placeholder="Price"
+                            value="{{ number_format($item->price ?? 0, 2) }}">
+                    </div>
+
+                    <div class="col-span-2">
+                        <input type="text"
+                            class="subtotal w-full px-3 py-2 text-sm bg-slate-700 border border-slate-600 text-yellow-500 rounded-lg font-semibold"
+                            readonly
+                            value="{{ number_format($item->subtotal ?? 0, 2) }}">
+                        <input type="hidden" class="hidden-subtotal" name="items[{{ $index }}][subtotal]" value="{{ $item->subtotal ?? 0 }}">
+                    </div>
+
+                    <div class="col-span-1 flex justify-center">
+                        <button type="button" class="remove-item w-full px-2 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition" title="Remove Item">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Grand Total --}}
+        <div class="flex justify-end mt-4 pt-3 border-t border-slate-700">
+            <div class="bg-yellow-500 rounded-xl px-5 py-3 shadow-lg flex justify-between items-center gap-6">
+                <span class="font-semibold text-slate-900 text-sm uppercase tracking-wide">Grand Total :</span>
+                <span id="total-amount" class="font-bold text-slate-900 text-xl">Rs 0.00</span>
+            </div>
+        </div>
+
     </form>
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        let itemIndex = {{ count($order->items) }};
+document.addEventListener('DOMContentLoaded', function() {
 
-        document.addEventListener('click', function (e) {
-            if (e.target.id === 'add-item' || e.target.closest('#add-item')) {
-                const container = document.getElementById('order-items-container');
-                const newItem = document.querySelector('.order-item').cloneNode(true);
+    let itemIndex = {{ count($order->items) }};
+    const container = document.getElementById('order-items-container');
 
-                // Update select field
-                const productSelect = newItem.querySelector('.product-select');
-                productSelect.name = `items[${itemIndex}][product_id]`;
-                productSelect.selectedIndex = 0;
+    // ========== PRODUCT SEARCH FUNCTIONALITY ==========
+    document.addEventListener('input', function(e) {
 
-                // Update quantity
-                const quantityInput = newItem.querySelector('.quantity');
-                quantityInput.name = `items[${itemIndex}][quantity]`;
-                quantityInput.value = 1;
+        if (!e.target.classList.contains('product-search')) return;
 
-                // Update subtotal display and hidden
-                const subtotalField = newItem.querySelector('.subtotal');
-                const hiddenSubtotal = newItem.querySelector('.hidden-subtotal');
+        const input = e.target;
+        const row = input.closest('.order-item');
+        const select = row.querySelector('.product-select');
+        const results = row.querySelector('.product-search-results');
+        const term = input.value.toLowerCase();
 
-                subtotalField.value = '0.00PKR';
-                hiddenSubtotal.name = `items[${itemIndex}][subtotal]`;
-                hiddenSubtotal.value = '0.00';
-
-                itemIndex++;
-                container.appendChild(newItem);
-            }
-
-            if (e.target.closest('.remove-item')) {
-                if (document.querySelectorAll('.order-item').length > 1) {
-                    e.target.closest('.order-item').remove();
-                    calculateTotal();
-                } else {
-                    alert('At least one item is required.');
-                }
-            }
-        });
-
-        document.addEventListener('change', function (e) {
-            if (e.target.classList.contains('product-select') || e.target.classList.contains('quantity')) {
-                const item = e.target.closest('.order-item');
-                const price = parseFloat(item.querySelector('.product-select').selectedOptions[0].dataset.price || 0);
-                const qty = parseFloat(item.querySelector('.quantity').value || 0);
-                const subtotal = price * qty;
-
-                item.querySelector('.subtotal').value = subtotal.toFixed(2) + 'PKR';
-                item.querySelector('.hidden-subtotal').value = subtotal.toFixed(2);
-                calculateTotal();
-            }
-        });
-
-        function calculateTotal() {
-            let total = 0;
-            document.querySelectorAll('.hidden-subtotal').forEach(input => {
-                total += parseFloat(input.value || 0);
-            });
-            document.getElementById('total-amount').textContent = total.toFixed(2) + 'PKR';
+        if (!term || term.length < 1) {
+            results.classList.add('hidden');
+            results.innerHTML = '';
+            return;
         }
 
-        // Initial total calculation
-        calculateTotal();
+        results.innerHTML = '';
+
+        const matchingOptions = Array.from(select.options).filter(option =>
+            option.textContent.toLowerCase().includes(term) && option.value
+        );
+
+        if (matchingOptions.length === 0) {
+            results.classList.add('hidden');
+            return;
+        }
+
+        matchingOptions.forEach(option => {
+
+            const div = document.createElement('div');
+
+            div.className =
+                'p-2 hover:bg-yellow-500/20 cursor-pointer text-white text-sm border-b border-slate-600';
+
+            div.textContent = option.textContent;
+
+            div.addEventListener('click', function() {
+
+                select.value = option.value;
+
+                const productName = option.textContent.split(' - ')[0];
+                const price = parseFloat(option.dataset.price) || 0;
+
+                input.value = productName;
+
+                row.querySelector('.product-name').value = productName;
+                row.querySelector('.product-price').value = price;
+                row.querySelector('.price').value = price.toFixed(2);
+
+                const qty =
+                    parseInt(row.querySelector('.quantity').value) || 1;
+
+                const subtotal = price * qty;
+
+                row.querySelector('.subtotal').value =
+                    subtotal.toFixed(2);
+
+                row.querySelector('.hidden-subtotal').value =
+                    subtotal.toFixed(2);
+
+                results.classList.add('hidden');
+                results.innerHTML = '';
+
+                calculateTotal();
+            });
+
+            results.appendChild(div);
+        });
+
+        results.classList.remove('hidden');
+
     });
+
+
+    // Close dropdown
+    document.addEventListener('click', function(e) {
+
+        if (!e.target.classList.contains('product-search')) {
+
+            document.querySelectorAll('.product-search-results')
+                .forEach(el => el.classList.add('hidden'));
+
+        }
+
+    });
+
+
+    // ========== ADD NEW ITEM ==========
+    document.getElementById('add-item').addEventListener('click', function() {
+
+        const template = container.querySelector('.order-item');
+
+        if (!template) {
+            console.error('Order item template not found');
+            return;
+        }
+
+        const newItem = template.cloneNode(true);
+
+        // Reset search
+        newItem.querySelector('.product-search').value = '';
+
+        // Reset select
+        const select = newItem.querySelector('.product-select');
+        select.name = `items[${itemIndex}][product_id]`;
+        select.selectedIndex = 0;
+
+        // Product name
+        const productName = newItem.querySelector('.product-name');
+        productName.name = `items[${itemIndex}][product_name]`;
+        productName.value = '';
+
+        // Product price hidden
+        const productPrice = newItem.querySelector('.product-price');
+        productPrice.name = `items[${itemIndex}][price]`;
+        productPrice.value = '';
+
+        // Display price
+        newItem.querySelector('.price').value = '';
+
+        // Quantity
+        const quantity = newItem.querySelector('.quantity');
+        quantity.name = `items[${itemIndex}][quantity]`;
+        quantity.value = 1;
+
+        // Subtotal
+        newItem.querySelector('.subtotal').value = '0.00';
+
+        const hiddenSubtotal = newItem.querySelector('.hidden-subtotal');
+        hiddenSubtotal.name = `items[${itemIndex}][subtotal]`;
+        hiddenSubtotal.value = '0';
+
+        // Clear dropdown
+        const results = newItem.querySelector('.product-search-results');
+        results.innerHTML = '';
+        results.classList.add('hidden');
+
+        // ========== IMPORTANT: Remove item-id for new items ==========
+        const itemIdInput = newItem.querySelector('.item-id');
+        if (itemIdInput) {
+            itemIdInput.remove();
+        }
+        
+        // ========== IMPORTANT: Mark as new (not existing) ==========
+        const isExistingInput = newItem.querySelector('.is-existing');
+        if (isExistingInput) {
+            isExistingInput.value = '0';
+        }
+        
+        // ========== IMPORTANT: Add hidden flag for new item ==========
+        const newItemFlag = document.createElement('input');
+        newItemFlag.type = 'hidden';
+        newItemFlag.name = `items[${itemIndex}][is_new]`;
+        newItemFlag.value = '1';
+        newItemFlag.className = 'is-new-flag';
+        newItem.appendChild(newItemFlag);
+        
+        // ========== IMPORTANT: Remove data-item-id attribute ==========
+        newItem.removeAttribute('data-item-id');
+
+        itemIndex++;
+        container.appendChild(newItem);
+        calculateTotal();
+
+    });
+
+
+    // ========== REMOVE ITEM ==========
+    document.addEventListener('click', function(e) {
+
+        const button = e.target.closest('.remove-item');
+
+        if (!button) return;
+
+        const items = container.querySelectorAll('.order-item');
+
+        if (items.length > 1) {
+
+            button.closest('.order-item').remove();
+            calculateTotal();
+
+        } else {
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Cannot Remove',
+                text: 'At least one item is required!',
+                background: '#1e293b',
+                color: '#fff'
+            });
+
+        }
+
+    });
+
+
+    // ========== QUANTITY CHANGE ==========
+    document.addEventListener('change', function(e) {
+
+        if (!e.target.classList.contains('quantity')) return;
+
+        const row = e.target.closest('.order-item');
+        const price = parseFloat(row.querySelector('.product-price').value) || 0;
+        const qty = parseInt(e.target.value) || 0;
+        const subtotal = price * qty;
+
+        row.querySelector('.subtotal').value = subtotal.toFixed(2);
+        row.querySelector('.hidden-subtotal').value = subtotal.toFixed(2);
+
+        calculateTotal();
+
+    });
+
+
+    // ========== GRAND TOTAL ==========
+    function calculateTotal() {
+
+        let total = 0;
+
+        container.querySelectorAll('.hidden-subtotal')
+            .forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+
+        document.getElementById('total-amount').textContent =
+            'Rs ' + total.toFixed(2);
+
+    }
+
+
+    // Initial calculation
+    calculateTotal();
+
+});
 </script>
+
 <style>
-
-    /* Add this to your style section */
-.card-header {
-    border-bottom: 2px solid #00bcd4 !important;
-    /* Optional: Add some padding at the bottom to give more space */
-    padding-bottom: 8px !important;
-}
-
-/* If you want the same styling in dark theme */
-.dark-theme .card-header {
-    border-bottom: 2px solid #00bcd4 !important;
-}
-    .dark-theme .card {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
-        border: 2px solid #00bcd4 !important;
-        /* Teal Blue Border */
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5) !important;
-        /* Light glow */
-    }
-/* Bright light blue horizontal rule */
-hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg, 
-                   rgba(0,0,0,0) 0%, 
-                   rgba(0, 188, 212, 0.8) 20%, 
-                   #00bcd4 50%, 
-                   rgba(0, 188, 212, 0.8) 80%, 
-                   rgba(0,0,0,0) 100%);
-        margin: 15px 0;
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
     }
 
-    /* Dark theme form fields */
-    .dark-theme .form-control {
-        background-color: #2a2a2a;
-        /* Dark background */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+        border-radius: 10px;
     }
 
-    .dark-theme .form-control:focus {
-        border-color: #00e5ff;
-        /* Brighter light blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect on focus */
-        outline: none;
-        /* Remove default outline */
+    ::-webkit-scrollbar-thumb {
+        background: #eab308;
+        border-radius: 10px;
     }
 
-    /* Dark theme label */
-    .dark-theme label {
-        color: #ffffff;
-        /* White text for labels */
+    ::-webkit-scrollbar-thumb:hover {
+        background: #ca8a04;
     }
 
-    /* Dark theme for order items section */
-    .dark-theme #order-items-container {
-        background-color: #2a2a2a;
-        /* Dark background for Order Items section */
-        padding: 10px;
-        border-radius: 8px;
-        /* Rounded corners */
+    /* Number input spinner styling */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        opacity: 0.5;
     }
 
-    /* Light blue borders for order item fields */
-    .dark-theme #order-items-container .order-item .form-control,
-    .dark-theme #order-items-container .order-item .form-select {
-        background-color: #2a2a2a;
-        /* Dark background for fields */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
-        box-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
-        /* Light glow effect */
+    /* Placeholder color */
+    ::placeholder {
+        color: #64748b;
+        opacity: 1;
     }
 
-    /* Focus effect for order item fields */
-    .dark-theme #order-items-container .order-item .form-control:focus,
-    .dark-theme #order-items-container .order-item .form-select:focus {
-        border-color: #00e5ff;
-        /* Brighter light blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect on focus */
-        outline: none;
-        /* Remove default outline */
+    /* Select dropdown styling */
+    select option {
+        background-color: #1e293b;
+        color: white;
     }
 
-    /* Dark theme table styles */
-    .dark-theme table.table-bordered {
-        border: 2px solid #00bcd4;
-        /* Light blue border for table */
+    select option:hover {
+        background-color: #eab308;
+        color: #0f172a;
     }
-
-    .dark-theme table.table-bordered th,
-    .dark-theme table.table-bordered td {
-        border: 1px solid #00bcd4;
-        /* Light blue border for table cells */
-        color: #e0e0e0;
-        /* Light gray text */
-        background-color: #2a2a2a;
-        /* Dark background for table cells */
-    }
-
-    .dark-theme table.table-bordered thead {
-        background-color: #1f1f1f;
-        /* Darker background for table header */
-        color: #00bcd4;
-        /* Light blue text for table header */
-    }
-
-    /* Dark theme select dropdown styles */
-    .dark-theme .form-select {
-        background-color: #2a2a2a;
-        /* Dark background */
-        color: #e0e0e0;
-        /* Light gray text */
-        border: 1px solid #00bcd4;
-        /* Light blue border */
-    }
-
-    .dark-theme .form-select:focus {
-        border-color: #00e5ff;
-        /* Brighter blue on focus */
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        /* Glow effect */
-        outline: none;
-        /* Remove default outline */
-    }
-
-
-.dark-theme .bg-total-container {
-        background-color: rgb(124, 101, 27);
-        border: 1px solid rgb(126, 156, 17) !important;
-        box-shadow: 0 0 5px rgba(136, 167, 25, 0.5) !important;
-    }
-
-.dark-theme .bg-total-container {
-        background-color: rgb(124, 101, 27);
-        border: 1px solid rgb(126, 156, 17) !important;
-        box-shadow: 0 0 5px rgba(136, 167, 25, 0.5) !important;
-    }
-
-/* Ensure text is white in both themes */
-.bg-total-container h6,
-.bg-total-container #total-amount {
-    color: white !important;
-}
-/* Outline for Total field container */
-.bg-total-container,
-.dark-theme .bg-total-container {
-    border: 2px solid #33eaff !important; /* Brighter light blue outline */
-    box-shadow: 0 0 5px rgba(51, 234, 255, 0.6); /* Optional glow */
-    border-radius: 6px; /* Smooth corners */
-}
-
-/* Outline for Order Items container */
-#order-items-container,
-.dark-theme #order-items-container {
-    border: 2px solid #33eaff; /* Brighter light blue outline */
-    box-shadow: 0 0 5px rgba(51, 234, 255, 0.6); /* Optional glow */
-    border-radius: 6px; /* Optional: rounded edges */
-    padding: 10px;
-}
-
-    
 </style>
 @endsection

@@ -1,90 +1,101 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="container" style="overflow: hidden;"> <!-- Disable scrolling -->
-    <h2 class="mb-4 text-white">Edit Stock</h2>
+<div class="min-h-screen bg-white flex items-center justify-center p-6">
+    <div class="w-full max-w-3xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700">
 
-    <form action="{{ route('stocks.update', $stock->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+        {{-- Header --}}
+        <div class="px-8 py-6 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="text-2xl font-semibold text-white">
+                Edit Stock
+            </h3>
 
-        <div class="row g-3"> <!-- 2 fields per row -->
-            <div class="col-md-6">
-                <label for="name" class="form-label">Name</label>
-                <input type="text" id="name" name="name" value="{{ $stock->name }}" class="form-control" required>
-            </div>
-
-            <div class="col-md-6">
-                <label for="quantity" class="form-label">Quantity</label>
-                <input type="number" step="0.001" id="quantity" name="quantity" value="{{ $stock->quantity }}" class="form-control" required>
-            </div>
-
-            <div class="col-md-6">
-                <label for="unit" class="form-label">Unit</label>
-                <input type="text" id="unit" name="unit" value="{{ $stock->unit }}" class="form-control" required>
-            </div>
-
-            <div class="col-md-6">
-                <label for="price" class="form-label">Price per unit</label>
-                <input type="number" step="0.01" id="price" name="price" value="{{ $stock->price }}" class="form-control">
-            </div>
-
-            <div class="col-12">
-                <label for="description" class="form-label">Description</label>
-                <textarea id="description" name="description" class="form-control">{{ $stock->description }}</textarea>
-            </div>
+            <button type="submit" form="stock-form"
+                    class="px-6 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-slate-900 text-sm font-semibold rounded-lg shadow-md transition">
+                <i class="fas fa-save mr-1"></i> Update Stock
+            </button>
         </div>
 
-        <div class="mt-3 d-flex justify-content-end">
-            <a href="{{ route('stocks.index') }}" class="btn btn-success me-2">Back</a>
-            <button type="submit" class="btn btn-primary">Update Stock</button>
-        </div>
-    </form>
+        {{-- Form --}}
+        <form id="stock-form" action="{{ route('stocks.update', $stock->id) }}" method="POST" class="p-8 space-y-6">
+            @csrf
+            @method('PUT')
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {{-- Name --}}
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-2">
+                        Name
+                    </label>
+                    <input type="text" name="name" id="name"
+                        value="{{ $stock->name }}" required
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
+                </div>
+
+                {{-- Quantity --}}
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-slate-300 mb-2">
+                        Quantity
+                    </label>
+
+                    <input type="number"
+                        step="0.001"
+                        name="quantity"
+                        id="quantity"
+                        value="{{ in_array($stock->unit, ['kg', 'liter']) ? $stock->quantity / 1000 : $stock->quantity }}"
+                        required
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
+                </div>
+
+                {{-- Unit --}}
+                <div>
+                    <label for="unit" class="block text-sm font-medium text-slate-300 mb-2">
+                        Unit
+                    </label>
+                    <input type="text" name="unit" id="unit"
+                        value="{{ $stock->unit }}" required
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
+                </div>
+
+                {{-- Price --}}
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-300 mb-2">
+                        Total Price
+                    </label>
+                    <input type="number" step="0.01" name="price" id="price"
+                        value="{{ $stock->price }}"
+                        class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">
+                </div>
+
+            </div>
+
+            {{-- Description --}}
+            <div>
+                <label for="description" class="block text-sm font-medium text-slate-300 mb-2">
+                    Description
+                </label>
+                <textarea name="description" id="description" rows="4"
+                    class="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-2.5 text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition">{{ $stock->description }}</textarea>
+            </div>
+
+            {{-- Cancel Button Only --}}
+            <div class="flex justify-start">
+                <a href="{{ route('stocks.index') }}"
+                    class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition">
+                    <i class="fas fa-times mr-1"></i> Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
 </div>
 
-{{-- Optional Styling --}}
 <style>
-    html, body {
-        overflow: hidden; /* Disable full-page scrolling */
-        height: 100%;
-        width: 100%;
-    }
-
-    .form-control, .form-select, textarea {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 1px solid #00bcd4;
-    }
-
-    .form-control:focus, .form-select:focus, textarea:focus {
-        border-color: #00e5ff;
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        outline: none;
-    }
-
-    label {
-        color: #ffffff;
-        font-weight: 500;
-    }
-
-    .btn-primary {
-        background-color: #007bff;
-        border-color: #007bff;
-    }
-
-    .btn-primary:hover {
-        background-color: #0069d9;
-        border-color: #0062cc;
-    }
-
-    .btn-success {
-        background-color: #28a745;
-        border-color: #28a745;
-    }
-
-    .btn-success:hover {
-        background-color: #218838;
-        border-color: #1e7e34;
-    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+    ::placeholder { color: #64748b; }
 </style>
 @endsection

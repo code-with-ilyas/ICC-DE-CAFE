@@ -1,126 +1,256 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
+
 <head>
-	<meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Start your development with FoodHut landing page.">
-    <meta name="author" content="Devcrud">
-    <title>𝓲𝓬𝓬 𝓓𝓮 𝓬𝓪𝓯𝓮</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @php
+        $siteBrandName = \App\Models\CafeSetting::brandName();
+        $siteSubtitle = \App\Models\CafeSetting::get('site_subtitle', 'Fresh Kitchen & Grill');
+        $siteDesc = \App\Models\CafeSetting::get('site_description', 'ICC De Cafe — Freshly crafted burgers, loaded pizzas, starters, soups, shakes & fast online ordering.');
+        $siteLogoUrl = \App\Models\CafeSetting::logoUrl();
+        $siteFaviconUrl = \App\Models\CafeSetting::faviconUrl();
+        $siteCopyright = \App\Models\CafeSetting::get('copyright_text', 'All rights reserved.');
+        $footerSettings = $footerSettings ?? \App\Models\FooterSetting::getInstance();
+    @endphp
+    <meta name="description" content="{{ $siteDesc }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', $siteBrandName . ' | ' . $siteSubtitle)</title>
 
+    <link rel="icon" type="image/png" href="{{ $siteFaviconUrl }}">
 
-    <link rel="icon" type="image/png" href="{{ asset('assets/imgs/GreenBurger.png') }}">
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-   
-    <!-- font icons -->
-    <link rel="stylesheet" href="assets/vendors/themify-icons/css/themify-icons.css">
-
-    <link rel="stylesheet" href="assets/vendors/animate/animate.css">
-
-    <!-- Bootstrap + FoodHut main styles -->
-     
-	<link rel="stylesheet" href="assets/css/foodhut.css">
-
-    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--t-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--t-surface-2); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--t-accent); }
+    </style>
+    @include('partials.theme_styles')
+    @stack('styles')
 </head>
-<body data-spy="scroll" data-target=".navbar" data-offset="40" id="home">
-    
-    <!-- Navbar -->
-    <nav class="custom-navbar navbar navbar-expand-lg navbar-dark fixed-top" data-spy="affix" data-offset-top="10">
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" href="#home">𝓗𝓸𝓶𝓮</a>
-                </li>
-                <li class="nav-item">
-                    <!-- <a class="nav-link" href="#about">About</a> -->
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#gallary">𝓖𝓪𝓵𝓵𝓮𝓻𝔂</a>
-                </li>
-                <li class="nav-item">
-                    <!-- <a class="nav-link" href="#book-table">Book-Table</a> -->
-                </li>
-            </ul>
 
-            <a class="navbar-brand m-auto" href="#">
-            <img src="{{ asset('assets/imgs/GreenBurger.png') }}" class="brand-img" alt="ICC DE CAFE" style="width: 150px; height: auto;">
-            <span class="brand-txt" style="color: white;">𝓲𝓬𝓬 <span style="color: red;">𝓓𝓮</span> 𝓬𝓪𝓯𝓮</span>
-            </a>
+<body class="min-h-screen flex flex-col t-bg t-text antialiased">
 
+    <!-- Clean Single-Row Sticky Navbar -->
+    <header id="siteHeader" class="sticky top-0 z-50 border-b t-border t-nav backdrop-blur-xl transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-20 items-center justify-between gap-4">
 
+                <!-- Brand -->
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 rounded-2xl p-0.5 shadow-lg transition-transform duration-300 group-hover:scale-105"
+                         style="background: linear-gradient(135deg, var(--t-accent-2), var(--t-accent));">
+                        <img src="{{ $siteLogoUrl }}" alt="{{ $siteBrandName }}"
+                             class="w-full h-full rounded-[14px] object-cover t-bg">
+                    </div>
+                    <div>
+                        <div class="text-xl font-extrabold tracking-tight t-text leading-none">
+                            {{ $siteBrandName }}
+                        </div>
+                        <div class="text-[11px] font-medium tracking-widest uppercase t-text-muted mt-1">
+                            {{ $siteSubtitle }}
+                        </div>
+                    </div>
+                </a>
 
-            <ul class="navbar-nav">
+                <!-- Desktop Links -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="{{ route('home') }}#home" class="px-4 py-2 rounded-full text-sm font-medium t-text-soft hover:opacity-80 transition">Home</a>
+                    <a href="{{ route('home') }}#menu" class="px-4 py-2 rounded-full text-sm font-medium t-text-soft hover:opacity-80 transition">Menu</a>
+                    <a href="{{ route('home') }}#gallery" class="px-4 py-2 rounded-full text-sm font-medium t-text-soft hover:opacity-80 transition">Gallery</a>
+                    <a href="{{ route('home') }}#reviews" class="px-4 py-2 rounded-full text-sm font-medium t-text-soft hover:opacity-80 transition">Reviews</a>
+                    <a href="{{ route('home') }}#contact" class="px-4 py-2 rounded-full text-sm font-medium t-text-soft hover:opacity-80 transition">Contact</a>
+                </nav>
 
-                 <li class="nav-item">
-                    <a class="nav-link" href="#testmonial">𝓡𝓮𝓿𝓲𝓮𝔀𝓼</a>
-                  </li>
+                <!-- Desktop Actions -->
+                <div class="hidden md:flex items-center gap-2.5 shrink-0">
+                    <a href="{{ route('cafe.track.order') }}"
+                       class="t-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition">
+                        <i class="fas fa-location-dot t-accent"></i> Track Order
+                    </a>
+                    <a href="{{ route('cafe.menu') }}"
+                       class="t-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold transition">
+                        <i class="fas fa-bag-shopping"></i> Order Online
+                    </a>
+                    @guest
+                        <a href="{{ route('login') }}"
+                           class="t-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition">
+                            <i class="fas fa-right-to-bracket t-accent"></i> Login
+                        </a>
+                    @else
+                        @if(in_array(auth()->user()->role, ['admin', 'client'], true))
+                            <a href="{{ route('dashboard') }}"
+                               class="t-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition">
+                                <i class="fas fa-gauge-high t-accent"></i> Dashboard
+                            </a>
+                        @else
+                            <a href="{{ route('cafe.menu') }}"
+                               class="t-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition">
+                                <i class="fas fa-user t-accent"></i> {{ auth()->user()->name }}
+                            </a>
+                        @endif
+                    @endguest
+                </div>
 
-                  <li class="nav-item">
-                     <a class="nav-link" href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'active' : '' }}">𝓛𝓸𝓰𝓲𝓷</a>
-                  </li>
-
-                 
-                
-            </ul>
+                <!-- Mobile Menu Toggle -->
+                <button type="button" id="mobileMenuBtn"
+                        class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl t-surface-2 border t-border t-text transition"
+                        aria-label="Toggle Menu">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+            </div>
         </div>
-    </nav>
-    <!-- header -->
-    <header id="home" class="header">
-        <div class="overlay text-white text-center">
-        <h1 class="display-2 font-weight-bold my-3" style="font-style: italic;">𝓲𝓬𝓬  <span style="color: red;">𝓓𝓮 </span> 𝓬𝓪𝓯𝓮</h1>
-       
-            <h2 class="display-4 mb-5">𝒜𝓁𝓌𝒶𝓎𝓈 𝒻𝓇𝑒𝓈𝒽 & 𝒟𝑒𝓁𝒾𝑔𝒽𝓉𝒻𝓊𝓁</h2>
-            <a class="btn btn-lg btn-primary" href="#gallary">𝓥𝓲𝓮𝔀 𝓞𝓾𝓻 𝓖𝓪𝓵𝓵𝓮𝓻𝔂</a>
+
+        <!-- Mobile Slide Drawer -->
+        <div id="mobileMenuDrawer" class="hidden md:hidden border-t t-border t-surface px-4 py-4 space-y-2">
+            <a href="{{ route('home') }}#home" class="block px-3 py-2 rounded-xl text-sm font-medium t-text-soft">Home</a>
+            <a href="{{ route('home') }}#menu" class="block px-3 py-2 rounded-xl text-sm font-medium t-text-soft">Menu</a>
+            <a href="{{ route('home') }}#gallery" class="block px-3 py-2 rounded-xl text-sm font-medium t-text-soft">Gallery</a>
+            <a href="{{ route('home') }}#reviews" class="block px-3 py-2 rounded-xl text-sm font-medium t-text-soft">Reviews</a>
+            <a href="{{ route('home') }}#contact" class="block px-3 py-2 rounded-xl text-sm font-medium t-text-soft">Contact</a>
+            <div class="pt-3 border-t t-border grid grid-cols-2 gap-2">
+                <a href="{{ route('cafe.menu') }}" class="t-btn-primary text-center py-2.5 rounded-xl text-xs font-bold">
+                    <i class="fas fa-bag-shopping mr-1"></i> Order Online
+                </a>
+                <a href="{{ route('cafe.track.order') }}" class="t-btn-secondary text-center py-2.5 rounded-xl text-xs font-semibold">
+                    <i class="fas fa-location-dot mr-1 t-accent"></i> Track Order
+                </a>
+            </div>
+            @guest
+                <a href="{{ route('login') }}" class="t-btn-secondary block text-center py-2.5 rounded-xl text-xs font-semibold">
+                    <i class="fas fa-right-to-bracket mr-1 t-accent"></i> Staff Login
+                </a>
+            @else
+                <a href="{{ in_array(auth()->user()->role, ['admin', 'client'], true) ? route('dashboard') : route('cafe.menu') }}"
+                   class="t-btn-secondary block text-center py-2.5 rounded-xl text-xs font-semibold">
+                    Dashboard
+                </a>
+            @endguest
         </div>
     </header>
 
+    <main class="flex-1">
+        @yield('content')
+    </main>
 
+    <!-- Modern Footer -->
+    <footer class="t-bg-alt border-t t-border pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b t-border">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="{{ $siteLogoUrl }}" alt="{{ $siteBrandName }}"
+                             class="w-11 h-11 rounded-xl object-cover border t-border">
+                        <div>
+                            <div class="text-lg font-extrabold t-text">{{ $siteBrandName }}</div>
+                            <div class="text-[11px] uppercase tracking-widest t-text-muted">{{ $siteSubtitle }}</div>
+                        </div>
+                    </div>
+                    <p class="text-sm t-text-soft leading-relaxed mb-4">
+                        {{ $footerSettings->footer_tagline ?? 'Fresh taste, cheesy bites, and unforgettable moments. Handcrafted pizzas, zingers, soups &amp; shakes made to order.' }}
+                    </p>
+                    <div class="flex gap-2.5">
+                        <a href="{{ $footerSettings->footer_facebook_url ?? '#' }}" class="t-btn-secondary w-9 h-9 rounded-full flex items-center justify-center transition" aria-label="Facebook"><i class="fab fa-facebook-f text-sm"></i></a>
+                        <a href="{{ $footerSettings->footer_instagram_url ?? '#' }}" class="t-btn-secondary w-9 h-9 rounded-full flex items-center justify-center transition" aria-label="Instagram"><i class="fab fa-instagram text-sm"></i></a>
+                        <a href="{{ $footerSettings->footer_twitter_url ?? '#' }}" class="t-btn-secondary w-9 h-9 rounded-full flex items-center justify-center transition" aria-label="Twitter"><i class="fab fa-twitter text-sm"></i></a>
+                        <a href="{{ $footerSettings->footer_whatsapp_url ?? '#' }}" class="t-btn-secondary w-9 h-9 rounded-full flex items-center justify-center transition" aria-label="WhatsApp"><i class="fab fa-whatsapp text-sm"></i></a>
+                    </div>
+                </div>
 
-    @yield('content')
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest t-accent mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5 text-sm t-text-soft">
+                        <li><a href="{{ route('home') }}#home" class="hover:opacity-80 transition">Home</a></li>
+                        <li><a href="{{ route('home') }}#menu" class="hover:opacity-80 transition">Featured Menu</a></li>
+                        <li><a href="{{ route('cafe.menu') }}" class="hover:opacity-80 transition">Order Online</a></li>
+                        <li><a href="{{ route('cafe.track.order') }}" class="hover:opacity-80 transition">Track Your Order</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:opacity-80 transition">Staff Login</a></li>
+                    </ul>
+                </div>
 
-    
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest t-accent mb-4">Contact Us</h4>
+                    <ul class="space-y-3 text-sm t-text-soft">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fas fa-phone-alt t-accent mt-1"></i>
+                            <span>{{ $footerSettings->contact_phone_1 ?? '+92 325 0206666' }}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fas fa-headset t-accent mt-1"></i>
+                            <span>{{ $footerSettings->contact_phone_2 ?? '(0943) 480-406' }}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fas fa-envelope t-accent mt-1"></i>
+                            <span>{{ $footerSettings->contact_email_1 ?? 'hello@cheezyhut.com' }}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fas fa-location-dot t-accent mt-1"></i>
+                            <span>{{ $footerSettings->contact_address ?? 'Piryalo, Sindh, Pakistan' }}</span>
+                        </li>
+                    </ul>
+                </div>
 
-     <!-- page footer  -->
-     <div class="container-fluid bg-dark text-light has-height-md middle-items border-top text-center wow fadeIn">
-        <div class="row">
-            <div class="col-sm-4">
-                <!-- <h3>EMAIL US</h3>
-                <P class="text-muted">info@website.com</P> -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest t-accent mb-4">Opening Hours</h4>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex justify-between t-text-soft pb-2 border-b t-border">
+                            <span>Mon – Fri</span>
+                            <span class="font-semibold t-text">{{ $footerSettings->business_hours_weekdays ?? '1:00 PM – 1:00 AM' }}</span>
+                        </div>
+                        <div class="flex justify-between t-text-soft pb-2 border-b t-border">
+                            <span>Saturday</span>
+                            <span class="font-semibold t-text">{{ $footerSettings->business_hours_saturday ?? '1:00 PM – 2:00 AM' }}</span>
+                        </div>
+                        <div class="flex justify-between t-text-soft pb-2 border-b t-border">
+                            <span>Sunday</span>
+                            <span class="font-semibold t-text">{{ $footerSettings->business_hours_sunday ?? '1:00 PM – 2:00 AM' }}</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-500 text-xs font-semibold pt-1">
+                            <span>Avg. Delivery</span>
+                            <span>{{ $footerSettings->delivery_time ?? '30 – 45 mins' }}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col-sm-4">
-                <h3>𝓒𝓐𝓛𝓛 𝓤𝓢</h3>
-                <P class="text-muted">(0943) 480-406</P>
-                <P class="text-muted">03250206666</P>
-            </div>
-            <div class="col-sm-4">
-                <!-- <h3>FIND US</h3>
-                <P class="text-muted">12345 Fake ST NoWhere AB Country</P> -->
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs t-text-muted">
+                <div>
+                    &copy; {{ date('Y') }} <strong class="t-text">{{ $siteBrandName }}</strong>. {{ $siteCopyright }}
+                </div>
+                <div>
+                    Crafted with <i class="fas fa-heart text-red-500 mx-0.5"></i> by
+                    <a href="{{ $footerSettings->developer_url ?? '#' }}" class="t-accent hover:underline font-semibold" target="_blank">{{ $footerSettings->developer_name ?? 'Muhammad Ilyas' }}</a>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="bg-dark text-light text-center border-top wow fadeIn">
-        <p class="mb-0 py-3 text-muted small">&copy; Made In <script>document.write(new Date().getFullYear())</script> & Design By <i class="ti-heart text-danger"></i><a href="http://devcrud.com">Muhammad Ilyas</a></p>
-    </div>
-    <!-- end of page footer -->
+    </footer>
 
-	<!-- core  -->
-    <script src="assets/vendors/jquery/jquery-3.4.1.js"></script>
-    <script src="assets/vendors/bootstrap/bootstrap.bundle.js"></script>
-
-    <!-- bootstrap affix -->
-    <script src="assets/vendors/bootstrap/bootstrap.affix.js"></script>
-
-    <!-- wow.js -->
-    <script src="assets/vendors/wow/wow.js"></script>
-    
-    <!-- google maps -->
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCtme10pzgKSPeJVJrG1O3tjR6lk98o4w8&callback=initMap"></script>
-
-    <!-- FoodHut js -->
-    <script src="assets/js/foodhut.js"></script>
-
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn = document.getElementById('mobileMenuBtn');
+            const drawer = document.getElementById('mobileMenuDrawer');
+            if (btn && drawer) {
+                btn.addEventListener('click', () => drawer.classList.toggle('hidden'));
+                drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.add('hidden')));
+            }
+        });
+    </script>
+    @stack('scripts')
 </body>
+
 </html>

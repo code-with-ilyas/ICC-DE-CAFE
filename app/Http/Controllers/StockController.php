@@ -2,15 +2,39 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\CafeSetting;
 use App\Models\Stock;
 use Illuminate\Http\Request;
 
 class StockController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $stocks = Stock::latest()->paginate(20);
-        return view('stocks.index', compact('stocks'));
+        $threshold = (float) CafeSetting::get('low_stock_threshold', 5);
+        $query = Stock::query();
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('description', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('unit')) {
+            $query->where('unit', $request->unit);
+        }
+
+        if ($request->input('stock_level') === 'low') {
+            $query->whereRaw(
+                "CASE WHEN unit IN ('kg', 'liter') THEN quantity / 1000 ELSE quantity END <= ?",
+                [$threshold]
+            );
+        }
+
+        $stocks = $query->latest()->paginate(20)->withQueryString();
+        return view('stocks.index', compact('stocks', 'threshold'));
     }
 
     public function create()
@@ -28,16 +52,20 @@ class StockController extends Controller
             'quantity' => 'required|numeric|min:0',
             'unit' => 'required|in:kg,liter,pcs',
             'price' => 'nullable|numeric|min:0',
+            'description' => 'nullable|string',
         ]);
 
         $quantity = $this->toBaseUnit($request->quantity, $request->unit);
 
-        Stock::create([
+        $stock = Stock::create([
             'name' => $request->name,
             'quantity' => $quantity, // ✅ base unit only
             'unit' => $request->unit,
             'price' => $request->price,
+            'description' => $request->description, // <-- add this
         ]);
+
+        ActivityLog::record('stocks', 'created', "Added stock '{$stock->name}' ({$stock->displayQuantity()})", $stock);
 
         return redirect()->route('stocks.index')
             ->with('success', 'Stock added successfully');
@@ -68,6 +96,7 @@ class StockController extends Controller
 
         $quantity = $this->toBaseUnit($request->quantity, $request->unit);
 
+        $old = ['name' => $stock->name, 'quantity' => $stock->quantity, 'price' => $stock->price];
         $stock->update([
             'name' => $request->name,
             'quantity' => $quantity, // ✅ base unit
@@ -76,13 +105,17 @@ class StockController extends Controller
             'description' => $request->description,
         ]);
 
+        ActivityLog::record('stocks', 'updated', "Updated stock '{$stock->name}' ({$stock->displayQuantity()})", $stock, $old, ['name' => $stock->name, 'quantity' => $stock->quantity, 'price' => $stock->price]);
+
         return redirect()->route('stocks.index')
             ->with('success', 'Stock updated successfully.');
     }
 
     public function destroy(Stock $stock)
     {
+        $snap = ['name' => $stock->name, 'quantity' => $stock->quantity];
         $stock->delete();
+        ActivityLog::record('stocks', 'deleted', "Deleted stock '{$snap['name']}'", null, $snap, null);
 
         return redirect()->route('stocks.index')
             ->with('success', 'Stock deleted successfully.');

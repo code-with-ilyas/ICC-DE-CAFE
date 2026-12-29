@@ -1,155 +1,185 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="container">
-    <div class="card card-shadow p-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="text-white">Product Stock List</h3>
-            <a href="{{ route('product-stock.create') }}" class="btn btn-success">Add Product Stock</a>
+<div class="p-6 bg-white min-h-screen">
+
+    <div class="bg-slate-800 rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
+
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <h2 class="text-lg font-bold text-white tracking-tight">
+                Product Stock List
+            </h2>
+
+            <a href="{{ route('product-stock.create') }}"
+                class="inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-900 
+                      bg-yellow-500 hover:bg-yellow-600 
+                      rounded-lg shadow hover:shadow-md transition duration-200">
+                + Add Product Stock
+            </a>
         </div>
 
-        <table class="table table-bordered table-custom text-center align-middle">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Stock</th>
-                    <th>Quantity</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($productStocks as $ps)
-                <tr>
-                    <td>{{ $ps->product->name }}</td>
-                    <td>{{ $ps->stock->name }} ({{ $ps->stock->unit }})</td>
-                    <td>
-                        @if(in_array($ps->stock->unit, ['kg', 'liter']))
-                            {{ number_format($ps->quantity, 0) }} g
-                        @else
-                            {{ number_format($ps->quantity, 0) }} pcs
-                        @endif
-                    </td>
-                    <td>
-                        <div class="d-flex justify-content-center gap-2">
-                            <a href="{{ route('product-stock.edit', $ps->id) }}" class="btn btn-sm btn-primary">Edit</a>
-                            <form action="{{ route('product-stock.destroy', $ps->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this stock?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="4" class="text-center">No product stock assigned yet.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-
-        {{-- Pagination --}}
-        @if(method_exists($productStocks, 'links'))
-        <div class="mt-2">
-            {{ $productStocks->appends(request()->query())->links() }}
+        {{-- Success Message --}}
+        @if(session('success'))
+        <div class="mx-6 mt-4 px-4 py-3 text-sm bg-green-500/20 border-l-4 border-green-500 text-green-400 rounded-lg">
+            {{ session('success') }}
         </div>
         @endif
+
+        <br>
+
+        {{-- Table --}}
+        <div class="overflow-x-auto px-6 pb-6">
+            <table class="min-w-full text-sm text-slate-300">
+
+                <thead class="bg-slate-900 text-[11px] uppercase tracking-wider text-yellow-500">
+                    <tr>
+                        <th class="px-4 py-3 text-left">Product</th>
+                        <th class="px-4 py-3 text-left">Stock</th>
+                        <th class="px-4 py-3 text-left">Quantity</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-700 text-[13px]">
+
+                    @forelse($productStocks as $ps)
+                    <tr class="hover:bg-slate-700/50 transition">
+
+                        {{-- Product --}}
+                        <td class="px-4 py-3 font-medium text-white">
+                            {{ $ps->product->name }}
+                        </td>
+
+                        {{-- Stock --}}
+                        <td class="px-4 py-3 text-slate-300">
+                            {{ $ps->stock->name }}
+                            <span class="text-slate-500 text-xs">
+                                ({{ $ps->stock->unit }})
+                            </span>
+                        </td>
+
+                        {{-- Quantity --}}
+                        <td class="px-4 py-3">
+                            <span class="inline-block bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded-full text-xs font-semibold">
+                                @if(in_array($ps->stock->unit, ['kg', 'liter']))
+                                {{ number_format($ps->quantity, 0) }} g
+                                @else
+                                {{ number_format($ps->quantity, 0) }} {{ $ps->stock->unit }}
+                                @endif
+                            </span>
+                        </td>
+
+                        {{-- Actions --}}
+                        <td class="px-4 py-3 text-right">
+                            <div class="flex justify-end gap-1 flex-wrap">
+                                <a href="{{ route('product-stock.edit', $ps->id) }}"
+                                    class="px-2 py-1 text-[10px] font-semibold text-white 
+                                          bg-indigo-600 rounded hover:bg-indigo-700 transition">
+                                    Edit
+                                </a>
+
+                                <form action="{{ route('product-stock.destroy', $ps->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Delete this product stock?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="px-2 py-1 text-[10px] font-semibold text-white 
+                                                   bg-red-600 rounded hover:bg-red-700 transition">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+                            No Product Stock Found
+                        </td>
+                    </tr>
+                    @endforelse
+
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Footer / Pagination --}}
+        @if(method_exists($productStocks, 'links'))
+        <div class="flex items-center justify-center px-6 py-4 bg-slate-900 border-t border-slate-700">
+            {{ $productStocks->appends(request()->query())->links('pagination::bootstrap-5') }}
+        </div>
+        @endif
+
     </div>
+
 </div>
 
-{{-- Reusable Styling --}}
 <style>
-    :root {
-        --primary-color: #00bcd4;
-        --primary-color-light: rgba(0, 188, 212, 0.3);
-        --primary-color-hover: rgba(0, 188, 212, 0.7);
-        --primary-shadow: rgba(0, 188, 212, 0.5);
-        --primary-shadow-medium: rgba(0, 188, 212, 0.6);
-        --primary-shadow-strong: rgba(0, 188, 212, 0.8);
-        --primary-shadow-stronger: rgba(0, 188, 212, 0.9);
-
-        --danger-color: #dc3545;
-        --danger-hover: #c82333;
-        --danger-shadow: rgba(220, 53, 69, 0.6);
-
-        --success-color: #28a745;
-        --success-hover: #218838;
-        --text-dark: #343a40;
-        --text-white: #fff;
+    .pagination {
+        display: flex;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+        flex-wrap: wrap;
     }
 
-    /* Card Glow */
-    .card-shadow {
-        border: 2px solid var(--primary-color);
-        border-radius: 10px;
-        box-shadow: 0 0 15px var(--primary-shadow-strong);
+    .pagination li {
+        list-style: none;
     }
 
-    /* Table Styles */
-    .table-custom {
-        border: 2px solid var(--primary-color);
-        color: var(--text-white);
-        box-shadow: 0 0 10px var(--primary-shadow);
-    }
-
-    .table-custom th {
-        background-color: var(--primary-color-light);
-        border-bottom: 2px solid var(--primary-color);
-        font-weight: 600;
-        color: var(--text-white);
-    }
-
-    .table-custom td, .table-custom th {
-        border: 1px solid var(--primary-color);
-    }
-
-    .table-custom tbody tr:hover {
-        background-color: rgba(0, 188, 212, 0.15);
-    }
-
-  .btn-success {
-        background-color: var(--success-color);
-        border-color: var(--success-color);
-    }
-    .btn-success:hover { background-color: var(--success-hover); }
-    .btn-danger {
-        background-color: var(--danger-color);
-        border-color: var(--danger-color);
-        color: var(--text-white);
-        box-shadow: 0 0 10px var(--danger-shadow);
-    }
-
-    .btn-danger:hover {
-        background-color: var(--danger-hover);
-        border-color: var(--danger-hover);
-    }
-
-    /* Pagination */
-    .pagination .page-link {
-        color: var(--text-white) !important;
-        background-color: rgb(27, 45, 56) !important;
-        border: 1px solid var(--primary-color) !important;
-        margin: 0 2px;
+    .pagination li a,
+    .pagination li span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         padding: 6px 12px;
-        border-radius: 4px;
-        box-shadow: 0 0 10px var(--primary-shadow-medium);
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 8px;
+        background: #1e293b;
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: 1px solid #334155;
     }
 
-    .pagination .active .page-link {
-        background-color: var(--primary-color) !important;
-        color: var(--text-dark) !important;
-        font-weight: bold;
-        border-color: var(--primary-color);
-        box-shadow: 0 0 15px var(--primary-shadow-stronger);
+    .pagination li.active span {
+        background: #eab308;
+        color: #0f172a;
+        border-color: #eab308;
+        font-weight: 600;
     }
 
-    .pagination .page-link:hover {
-        background-color: var(--primary-color-hover) !important;
-        color: var(--text-dark) !important;
+    .pagination li a:hover {
+        background: #eab308;
+        color: #0f172a;
+        border-color: #eab308;
     }
 
-    .container {
-        padding: 20px;
+    .pagination li.disabled span {
+        background: #1e293b;
+        color: #64748b;
+        border-color: #334155;
+        cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #eab308;
+        border-radius: 10px;
     }
 </style>
 @endsection

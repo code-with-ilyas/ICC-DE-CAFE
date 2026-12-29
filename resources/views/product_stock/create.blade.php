@@ -1,111 +1,77 @@
 @extends('layouts.auth')
 
-@section('content')
-<div class="d-flex justify-content-center mt-5">
-    <div class="card shadow-sm p-4" style="width: 600px;">
-        <h3 class="mb-4 text-white">Assign Stock to Product</h3>
+@section('title', 'Assign Stock to Product')
 
-        {{-- Back and Save Buttons --}}
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('product-stock.index') }}" class="btn btn-success">Back</a>
+@section('content')
+<div class="flex justify-center py-6 bg-white min-h-screen px-4">
+    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6">
+
+        {{-- Header --}}
+        <div class="flex justify-between items-center mb-6">
+            <a href="{{ route('product-stock.index') }}" 
+               class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Back
+            </a>
+            <button type="submit" form="stock-form"
+                    class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-save mr-1"></i> Assign
+            </button>
         </div>
 
-        <form action="{{ route('product-stock.store') }}" method="POST">
+        {{-- Form --}}
+        <form id="stock-form" action="{{ route('product-stock.store') }}" method="POST" class="space-y-4">
             @csrf
 
-            <div class="mb-3">
-                <label for="product_id" class="form-label">Product</label>
-                <select name="product_id" id="product_id" class="form-select" required>
+            <hr class="border-slate-700 mb-4">
+
+            {{-- Product --}}
+            <div>
+                <label for="product_id" class="block text-sm font-medium text-slate-300 mb-1">Product</label>
+                <select name="product_id" id="product_id" required
+                        class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                     <option value="">Select Product</option>
                     @foreach($products as $product)
-                    <option value="{{ $product->product_id }}">{{ $product->name }}</option>
+                        <option value="{{ $product->product_id }}">{{ $product->name }}</option>
                     @endforeach
                 </select>
                 @error('product_id')
-                <div class="mt-1 text-danger" style="font-size: 0.875em;">{{ $message }}</div>
+                    <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="mb-3">
-                <label for="stock_id" class="form-label">Stock</label>
-                <select name="stock_id" id="stock_id" class="form-select" required>
+            {{-- Stock --}}
+            <div>
+                <label for="stock_id" class="block text-sm font-medium text-slate-300 mb-1">Stock</label>
+                <select name="stock_id" id="stock_id" required
+                        class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                     <option value="">Select Stock</option>
                     @foreach($stocks as $stock)
-                    <option value="{{ $stock->id }}">{{ $stock->name }} ({{ $stock->unit }})</option>
+                        <option value="{{ $stock->id }}">{{ $stock->name }} ({{ $stock->unit }})</option>
                     @endforeach
                 </select>
                 @error('stock_id')
-                <div class="mt-1 text-danger" style="font-size: 0.875em;">{{ $message }}</div>
+                    <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="mb-3">
-                <label for="quantity" class="form-label">Quantity</label>
-                <input type="number" step="0.01" name="quantity" id="quantity" class="form-control" required>
+            {{-- Quantity --}}
+            <div>
+                <label for="quantity" class="block text-sm font-medium text-slate-300 mb-1">Quantity</label>
+                <input type="number" step="0.01" name="quantity" id="quantity" required
+                       class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                 @error('quantity')
-                <div class="mt-1 text-danger" style="font-size: 0.875em;">{{ $message }}</div>
+                    <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                 @enderror
-            </div>
-
-            <div class="d-flex justify-content-end">
-                <button type="submit" class="btn btn-success">Save</button>
             </div>
         </form>
     </div>
 </div>
 
-{{-- Styling --}}
 <style>
-    .card {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 2px solid #00bcd4;
-        border-radius: 10px;
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5);
-    }
-
-    .form-control, .form-select {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 1px solid #00bcd4;
-        padding: 6px 10px;
-    }
-
-    .form-control:focus, .form-select:focus {
-        border-color: #00e5ff;
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        outline: none;
-    }
-
-    label {
-        color: #ffffff;
-        font-weight: 500;
-    }
-
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-            rgba(0, 0, 0, 0) 0%,
-            rgba(0, 188, 212, 0.8) 20%,
-            #00bcd4 50%,
-            rgba(0, 188, 212, 0.8) 80%,
-            rgba(0, 0, 0, 0) 100%);
-        margin: 15px 0;
-    }
-
-    .btn-success {
-        background-color: #28a745;
-        border-color: #28a745;
-        color: #fff;
-        box-shadow: 0 0 8px rgba(0, 188, 212, 0.4);
-        padding: 6px 12px;
-        font-size: 0.9rem;
-    }
-
-    .btn-success:hover {
-        background-color: #218838;
-        border-color: #218838;
-    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+    ::placeholder { color: #64748b; }
+    select option { background-color: #1e293b; color: white; }
 </style>
 @endsection

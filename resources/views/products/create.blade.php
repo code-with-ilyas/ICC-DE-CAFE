@@ -3,152 +3,105 @@
 @section('title', 'Create Product')
 
 @section('content')
-<div class="card mx-auto my-5 py-4" style="max-width: 700px;">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <a href="{{ route('products.index') }}" class="btn btn-success me-2">Show Products List</a>
-        <div>
-            <button type="submit" form="product-form" class="btn btn-success">+ ADD</button>
+<div class="flex justify-center py-6 bg-white min-h-screen px-4">
+    <div class="w-full max-w-2xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6">
+
+        {{-- Header --}}
+        <div class="flex justify-between items-center mb-4">
+            <a href="{{ route('products.index') }}" 
+               class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-arrow-left mr-1"></i> Show Products List
+            </a>
+            <button type="submit" form="product-form" 
+                    class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
+                <i class="fas fa-save mr-1"></i> Add Product
+            </button>
         </div>
-    </div>
-    <div class="card-body">
-        <form id="product-form" action="{{ route('products.store') }}" method="POST">
+
+        <form id="product-form" action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
-           
-            <hr>
+            <hr class="border-slate-700">
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="category_id" class="form-label">Category</label>
-                    <select class="form-select" id="category_id" name="category_id" required>
+            {{-- Category & Name --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="category_id" class="block text-sm font-medium text-slate-300 mb-1">Category</label>
+                    <select id="category_id" name="category_id" required
+                            class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                         <option value="">Select Category</option>
                         @foreach($categories as $category)
                         <option value="{{ $category->category_id }}">{{ $category->name }}</option>
                         @endforeach
                     </select>
                     @error('category_id')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label for="name" class="form-label">Product Name</label>
-                    <input type="text" class="form-control" id="name" name="name" required maxlength="100" value="{{ old('name') }}">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-300 mb-1">Product Name</label>
+                    <input type="text" id="name" name="name" required
+                           value="{{ old('name') }}"
+                           class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                           placeholder="Enter product name (unlimited characters)">
                     @error('name')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea class="form-control" id="description" name="description" rows="3">{{ old('description') }}</textarea>
+            {{-- Description & Price --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="description" class="block text-sm font-medium text-slate-300 mb-1">Description</label>
+                    <textarea id="description" name="description" rows="3"
+                              class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                              placeholder="Enter description">{{ old('description') }}</textarea>
                     @error('description')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label for="price" class="form-label">Price</label>
-                    <input type="number" step="0.01" class="form-control" id="price" name="price" required value="{{ old('price') }}">
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-300 mb-1">Price</label>
+                    <input type="number" id="price" name="price" step="0.01" required
+                           value="{{ old('price') }}"
+                           class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
                     @error('price')
-                        <small class="text-danger">{{ $message }}</small>
+                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <h5 class="text- mb-3 mt-4 text-white">Availability</h5>
-            <hr>
+            {{-- Product Image --}}
+            <div>
+                <label for="image" class="block text-sm font-medium text-slate-300 mb-1">Product Image (Optional)</label>
+                <input type="file" id="image" name="image" accept="image/*"
+                       class="w-full bg-slate-700 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-yellow-500 file:text-slate-900 file:font-semibold">
+                @error('image')
+                    <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
+                @enderror
+            </div>
 
-            <div class="mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="is_available" name="is_available" value="1" {{ old('is_available') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="is_available">
-                      (YES) OR (NO)
-                    </label>
-                </div>
+            {{-- Availability --}}
+            <h5 class="text-white font-semibold mt-4 mb-2">Availability</h5>
+            <hr class="border-slate-700 mb-2">
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="is_available" name="is_available" value="1" 
+                       class="w-4 h-4 text-yellow-500 bg-slate-700 border-slate-600 rounded focus:ring-2 focus:ring-yellow-500" 
+                       {{ old('is_available') ? 'checked' : '' }}>
+                <label for="is_available" class="text-slate-300 text-sm">Available</label>
             </div>
         </form>
     </div>
 </div>
 
-
 <style>
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-                rgba(0, 0, 0, 0) 0%,
-                rgba(0, 188, 212, 0.8) 20%,
-                #00bcd4 50%,
-                rgba(0, 188, 212, 0.8) 80%,
-                rgba(0, 0, 0, 0) 100%);
-        margin: 15px 0;
-    }
-
-    .dark-theme .card {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
-        border: 2px solid #00bcd4 !important;
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5) !important;
-    }
-
-    .dark-theme .form-control {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border: 1px solid #00bcd4;
-    }
-
-    .dark-theme .form-control:focus {
-        border-color: #00e5ff;
-        box-shadow: 0 0 5px rgba(0, 229, 255, 0.6);
-        outline: none;
-    }
-
-    .dark-theme label {
-        color: #ffffff;
-    }
-      /* Dark theme for all form controls including placeholders */
-    .dark-theme .form-control,
-    .dark-theme .form-select,
-    .dark-theme .form-control::placeholder,
-    .dark-theme .form-select:invalid {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
-        border: 1px solid #00bcd4 !important;
-    }
-
-    /* Specific styling for select dropdown placeholder */
-    .dark-theme select.form-select:required:invalid {
-        color: #e0e0e0 !important;
-    }
-    
-    /* Style the options within the select dropdown */
-    .dark-theme select.form-select option {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-    }
-    
-    /* Style the dropdown menu */
-    .dark-theme select.form-select option:checked {
-        background-color: #00bcd4;
-        color: #000;
-    }
-
-    /* For browsers that support ::placeholder */
-    .dark-theme ::placeholder {
-        color: #e0e0e0 !important;
-        opacity: 1 !important;
-    }
-
-    /* For older browsers */
-    .dark-theme :-ms-input-placeholder {
-        color: #e0e0e0 !important;
-    }
-
-    .dark-theme ::-ms-input-placeholder {
-        color: #e0e0e0 !important;
-    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+    ::placeholder { color: #64748b; }
+    select option { background-color: #1e293b; color: white; }
 </style>
 @endsection

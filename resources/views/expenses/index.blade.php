@@ -1,197 +1,220 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="container py-4">
-    <div class="card shadow-glow">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="mb-0 text-white">Expenses List</h2>
-                <a href="{{ route('expenses.create') }}" class="btn btn-success">+ Add Expense</a>
-            </div>
-            <hr>
-            @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-            @endif
+<div class="p-6 bg-white min-h-screen">
 
-            <form method="GET" class="d-flex gap-2 mb-3 align-items-center">
-                <select name="month" class="form-select custom-month" style="max-width: 220px;">
-                    <option value="">Select Month</option>
-                    @foreach(range(1, 12) as $m)
-                    <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
-                        {{ date('F', mktime(0, 0, 0, $m, 1)) }}
-                    </option>
-                    @endforeach
-                </select>
+    <div class="bg-slate-800 rounded-2xl shadow-xl border border-slate-700 overflow-hidden">
 
-                <select name="year" class="form-select custom-month" style="max-width: 160px;">
-                    <option value="">Select Year</option>
-                    @foreach(range(2025, now()->year + 5) as $y)
-                    <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>
-                        {{ $y }}
-                    </option>
-                    @endforeach
-                </select>
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <h2 class="text-lg font-bold text-white tracking-tight">
+                Expenses List
+            </h2>
 
-                <button class="btn btn-warning" type="submit" style="min-width: 120px;">Filter</button>
-                <a href="{{ route('expenses.index') }}" class="btn btn-danger" style="min-width: 120px;">Reset</a>
+            <a href="{{ route('expenses.create') }}"
+               class="inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-900 
+                      bg-yellow-500 hover:bg-yellow-600 
+                      rounded-lg shadow hover:shadow-md transition duration-200">
+                + Add Expense
+            </a>
+        </div>
+
+        {{-- Success Message --}}
+        @if(session('success'))
+        <div class="mx-6 mt-4 px-4 py-3 text-sm bg-green-500/20 border-l-4 border-green-500 text-green-400 rounded-lg">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        {{-- Filter Form --}}
+        <div class="px-6 pt-4 pb-2">
+            <form method="GET" action="{{ route('expenses.index') }}" class="flex flex-wrap gap-3 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-xs text-slate-400 mb-1">Live Search Expense</label>
+                    <input type="text" name="search" value="{{ request('search') }}"
+                           data-live-filter="#expensesTableBody > tr.expense-filter-row"
+                           placeholder="Expense name or notes..."
+                           class="t-input w-full px-3 py-2 rounded-lg text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Month</label>
+                    <select name="month" class="t-input px-3 py-2 rounded-lg text-sm w-36">
+                        <option value="">All Months</option>
+                        @foreach(range(1, 12) as $m)
+                            <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
+                                {{ date('F', mktime(0, 0, 0, $m, 1)) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Year</label>
+                    <select name="year" class="t-input px-3 py-2 rounded-lg text-sm w-28">
+                        <option value="">All Years</option>
+                        @foreach(range(2025, now()->year + 5) as $y)
+                            <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>
+                                {{ $y }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">From Date</label>
+                    <input type="date" name="from_date" value="{{ request('from_date') }}" class="t-input px-3 py-2 rounded-lg text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">To Date</label>
+                    <input type="date" name="to_date" value="{{ request('to_date') }}" class="t-input px-3 py-2 rounded-lg text-sm">
+                </div>
+
+                <button type="submit" 
+                        class="px-4 py-2 bg-yellow-500 hover:bg-yellow-400 text-slate-900 text-sm font-semibold rounded-lg transition shadow-md">
+                    <i class="fas fa-search mr-1"></i> Filter
+                </button>
+
+                <a href="{{ route('expenses.index') }}" 
+                   class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition">
+                    Reset
+                </a>
             </form>
+        </div>
 
-            <table class="table table-bordered table-hover shadow-glow">
-                <thead class="table-dark">
+        <br>
+
+        {{-- Table --}}
+        <div class="overflow-x-auto px-6 pb-6">
+            <table class="min-w-full text-sm text-slate-300">
+
+                <thead class="bg-slate-900 text-[11px] uppercase tracking-wider text-yellow-500">
                     <tr>
-                        <th>S.No</th>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th>Amount</th>
-                        <th>Date</th>
-                        <th width="180">Actions</th>
+                        <th class="px-3 py-3 text-left">S.No</th>
+                        <th class="px-3 py-3 text-left">Name</th>
+                        <th class="px-3 py-3 text-left">Description</th>
+                        <th class="px-3 py-3 text-left">Amount</th>
+                        <th class="px-3 py-3 text-left">Date</th>
+                        <th class="px-3 py-3 text-left">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+
+                <tbody id="expensesTableBody" class="divide-y divide-slate-700 text-[13px]">
                     @forelse($expenses as $index => $expense)
-                    <tr>
-                        <td>{{ $expenses->firstItem() + $index }}</td>
-                        <td>{{ $expense->name }}</td>
-                        <td>{{ $expense->description }}</td>
-                        <td>Rs. {{ number_format($expense->amount, 2) }}</td>
-                        <td>{{ \Carbon\Carbon::parse($expense->date)->format('Y-m-d') }}</td>
-                        <td>
-                            <a href="{{ route('expenses.show', $expense) }}" class="btn btn-sm btn-success">Show</a>
-                            <a href="{{ route('expenses.edit', $expense) }}" class="btn btn-sm btn-success">Edit</a>
-                            <form action="{{ route('expenses.destroy', $expense) }}" method="POST" class="d-inline">
-                                @csrf @method('DELETE')
-                                <button onclick="return confirm('Delete this expense?')" class="btn btn-sm btn-danger">Delete</button>
-                            </form>
+                    <tr class="expense-filter-row hover:bg-slate-700/50 transition">
+                        <td class="px-3 py-3 text-slate-400">{{ $expenses->firstItem() + $index }}</td>
+                        <td class="px-3 py-3 font-semibold text-white">{{ $expense->name }}</td>
+                        <td class="px-3 py-3 text-slate-400 max-w-[200px] truncate">{{ $expense->description ?? '-' }}</td>
+                        <td class="px-3 py-3 text-yellow-500 whitespace-nowrap">Rs {{ number_format($expense->amount, 2) }}</td>
+                        <td class="px-3 py-3 text-slate-400 whitespace-nowrap">{{ \Carbon\Carbon::parse($expense->date)->format('Y-m-d') }}</td>
+                        <td class="px-3 py-3 whitespace-nowrap">
+                            <div class="flex gap-1 flex-wrap">
+                                <a href="{{ route('expenses.show', $expense) }}" 
+                                   class="px-2 py-1 text-[10px] font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 transition">
+                                    Show
+                                </a>
+
+                                <a href="{{ route('expenses.edit', $expense) }}" 
+                                   class="px-2 py-1 text-[10px] font-semibold text-white bg-indigo-600 rounded hover:bg-indigo-700 transition">
+                                    Edit
+                                </a>
+
+                                <form action="{{ route('expenses.destroy', $expense) }}" method="POST" onsubmit="return confirm('Delete this expense?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" 
+                                            class="px-2 py-1 text-[10px] font-semibold text-white bg-red-600 rounded hover:bg-red-700 transition">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center">No expenses found.</td>
+                        <td colspan="6" class="px-3 py-8 text-center text-slate-500">
+                            No expenses found.
+                        </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
 
-           
-
-            <div class="d-flex justify-content-end text-white fw-bold fs-5 mb-3">
-                Grand Total: Rs. {{ number_format($total, 2) }}
+            {{-- Grand Total --}}
+            <div class="mt-4 text-right">
+                <span class="text-slate-300 font-semibold text-lg">Grand Total:</span>
+                <span class="text-yellow-500 font-bold text-lg ml-2">Rs {{ number_format($total, 2) }}</span>
             </div>
 
-            {{ $expenses->withQueryString()->links() }}
+            {{-- Pagination --}}
+            @if(method_exists($expenses, 'links'))
+            <div class="mt-6 flex justify-center">
+                {{ $expenses->withQueryString()->links('pagination::bootstrap-5') }}
+            </div>
+            @endif
+
         </div>
+
     </div>
+
 </div>
+
 <style>
-    /* Custom month dropdown */
-    .form-select.custom-month {
-        background-color: rgba(255, 193, 7, 0.2) !important;
-        color: black !important;
-        border: 1px solid #ffc107 !important;
-        transition: background-color 0.3s ease;
+    .pagination {
+        display: flex;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+        flex-wrap: wrap;
     }
-
-    .form-select.custom-month:focus {
-        background-color: rgba(255, 193, 7, 0.3) !important;
-        color: white !important;
-        outline: none;
-        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.5) !important;
-        border-color: #e0a800 !important;
+    .pagination li {
+        list-style: none;
     }
-
-    .form-select.custom-month option {
-        background-color: rgba(255, 193, 7, 0.3);
-        color: black;
-    }
-
-    .form-select.custom-month::-ms-expand {
-        filter: invert(1);
-    }
-
-    /* Pagination styles */
-    .pagination .page-link {
-        color: #fff !important;
-        background-color: rgb(27, 45, 56) !important;
-        border: 1px solid #00bcd4 !important;
-        margin: 0 2px;
+    .pagination li a,
+    .pagination li span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         padding: 6px 12px;
-        border-radius: 4px;
-        box-shadow: 0 0 10px rgba(0, 188, 212, 0.6);
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 8px;
+        background: #1e293b;
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: 1px solid #334155;
     }
-
-    .pagination .active .page-link {
-        background-color: #00bcd4 !important;
-        color: #000 !important;
-        font-weight: bold;
-        border-color: #00bcd4;
-        box-shadow: 0 0 15px rgba(0, 188, 212, 0.9);
-    }
-
-    .pagination .page-link:hover {
-        background-color: rgba(0, 188, 212, 0.7) !important;
-        color: #000 !important;
-    }
-
-    .container {
-        padding: 20px;
-    }
-
-    .card.shadow-glow {
-        border: 2px solid #00bcd4 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 0 15px rgba(0, 188, 212, 0.8) !important;
-        margin-bottom: 20px;
-    }
-
-    .table.shadow-glow {
-        border: 2px solid #00bcd4 !important;
-        color: white !important;
-        box-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
-    }
-
-    .table thead th {
-        background-color: rgba(0, 188, 212, 0.3) !important;
-        border-bottom: 2px solid #00bcd4 !important;
-        color: white !important;
+    .pagination li.active span {
+        background: #eab308;
+        color: #0f172a;
+        border-color: #eab308;
         font-weight: 600;
     }
-
-    .table-bordered th,
-    .table-bordered td {
-        border: 1px solid #00bcd4 !important;
-        color: white !important;
+    .pagination li a:hover {
+        background: #eab308;
+        color: #0f172a;
+        border-color: #eab308;
     }
-
-    .table tbody tr:hover {
-        background-color: rgba(0, 188, 212, 0.15) !important;
+    .pagination li.disabled span {
+        background: #1e293b;
+        color: #64748b;
+        border-color: #334155;
+        cursor: not-allowed;
     }
-
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-                rgba(0, 0, 0, 0) 0%,
-                rgba(0, 188, 212, 0.8) 20%, #00bcd4 50%,
-                rgba(0, 188, 212, 0.8) 80%,
-                rgba(0, 0, 0, 0) 100%);
-        margin: 15px 0;
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
     }
-
-    .btn-danger {
-        background-color: #dc3545 !important;
-        border-color: #dc3545 !important;
-        box-shadow: 0 0 10px rgba(220, 53, 69, 0.6);
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+        border-radius: 10px;
     }
-
-    .btn-danger:hover {
-        background-color: #c82333 !important;
-        border-color: #bd2130 !important;
-    }
-
-    .form-control:focus,
-    .form-select:focus {
-        box-shadow: 0 0 0 0.25rem rgba(0, 188, 212, 0.5) !important;
-        border-color: #00bcd4 !important;
+    ::-webkit-scrollbar-thumb {
+        background: #eab308;
+        border-radius: 10px;
     }
 </style>
 @endsection

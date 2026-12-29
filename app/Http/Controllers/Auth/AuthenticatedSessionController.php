@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,7 +27,24 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = $request->user();
+        if ($user && !($user->is_active ?? true)) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->with('error', 'Your account has been deactivated.');
+        }
+
         $request->session()->regenerate();
+
+        if ($user) {
+            $user->forceFill(['last_login_at' => now()])->saveQuietly();
+            ActivityLog::record('auth', 'login', "User {$user->name} ({$user->email}) signed in", $user);
+        }
+
+        if ($user && !$user->isStaff()) {
+            return redirect()->intended(route('cafe.menu', absolute: false));
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -36,6 +54,11 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user) {
+            ActivityLog::record('auth', 'logout', "User {$user->name} ({$user->email}) signed out", $user);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

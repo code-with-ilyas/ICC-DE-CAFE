@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->id('product_id'); // Primary Key
             $table->foreignId('category_id')->constrained('categories')->onDelete('cascade'); // Foreign Key
-            $table->string('name', 100); // Product name
+            $table->string('name'); // Product name
             $table->text('description')->nullable(); // Optional description
             $table->decimal('price', 10, 2); // Product price
             $table->boolean('is_available')->default(true); // Availability status

@@ -22,20 +22,20 @@ class ProductStockController extends Controller
         return view('product_stock.create', compact('products', 'stocks'));
     }
 
-  public function store(Request $request)
-{
-    $request->validate([
-        'product_id' => 'required|exists:products,product_id',
-        'stock_id'   => 'required|exists:stocks,id',
-        'quantity'   => 'required|numeric|min:0',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,product_id',
+            'stock_id'   => 'required|exists:stocks,id',
+            'quantity'   => 'required|numeric|min:0',
+        ]);
 
-    // ✅ ONLY save recipe
-    ProductStock::create($request->all());
+        // ✅ ONLY save recipe
+        ProductStock::create($request->all());
 
-    return redirect()->route('product-stock.index')
-        ->with('success', 'Ingredient added to product recipe successfully!');
-}
+        return redirect()->route('product-stock.index')
+            ->with('success', 'Ingredient added to product recipe successfully!');
+    }
 
 
     public function edit(ProductStock $productStock)
@@ -45,26 +45,25 @@ class ProductStockController extends Controller
         return view('product_stock.edit', compact('productStock', 'products', 'stocks'));
     }
 
-   public function update(Request $request, ProductStock $productStock)
-{
-    $request->validate([
-        'product_id' => 'required|exists:products,product_id',
-        'stock_id'   => 'required|exists:stocks,id',
-        'quantity'   => 'required|numeric|min:0',
-    ]);
+    public function update(Request $request, ProductStock $productStock)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,product_id',
+            'stock_id'   => 'required|exists:stocks,id',
+            'quantity'   => 'required|numeric|min:0',
+        ]);
 
-    $productStock->update($request->all());
+        $productStock->update($request->all());
 
-    return redirect()->route('product-stock.index')
-        ->with('success', 'Product ingredient updated!');
-}
+        return redirect()->route('product-stock.index')
+            ->with('success', 'Product ingredient updated!');
+    }
 
 
-   public function destroy(ProductStock $productStock)
-{
-    $productStock->delete();
+    public function destroy(ProductStock $productStock)
+    {
+        $productStock->delete();
 
-    return back()->with('success', 'Ingredient removed from recipe!');
-}
-
+        return back()->with('success', 'Ingredient removed from recipe!');
+    }
 }

@@ -3,62 +3,58 @@
 @section('title', 'Product Details')
 
 @section('content')
-<div class="card shadow-sm mt-4" style="max-width: 600px; margin: 0 auto;">
-    <div class="card-body py-4 px-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0 text-white"><i class="fas fa-box-open me-2"></i>Product Details</h4>
-            <a href="{{ route('products.index') }}" class="btn btn-success"">
-                <i class="fas fa-arrow-left me-1 "></i> Back To products List
+<div class="flex justify-center py-6 bg-white min-h-screen px-4">
+    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6">
+
+        {{-- Header --}}
+        <div class="flex justify-between items-center mb-4">
+            <h4 class="text-white text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-box-open text-yellow-500"></i> Product Details
+            </h4>
+            <a href="{{ route('products.index') }}" 
+               class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md flex items-center gap-1">
+                <i class="fas fa-arrow-left"></i> Back
             </a>
         </div>
 
-        <hr class="my-3">
+        <hr class="border-slate-700 my-4">
 
-        <div class="mb-3">
-            <p class="mb-1"><strong>Category:</strong></p>
-            <p class="text-muted">{{ $product->category->name ?? 'N/A' }}</p>
-        </div>
+        {{-- Product Info --}}
+        <div class="space-y-4">
+            <div>
+                <p class="text-yellow-500 font-medium mb-1">Category:</p>
+                <p class="text-slate-300">{{ $product->category->name ?? 'N/A' }}</p>
+            </div>
 
-        <div class="mb-3">
-            <p class="mb-1"><strong>Name:</strong></p>
-            <p class="text-muted">{{ $product->name }}</p>
-        </div>
+            <div>
+                <p class="text-yellow-500 font-medium mb-1">Name:</p>
+                <p class="text-white">{{ $product->name }}</p>
+            </div>
 
-        <div class="mb-3">
-            <p class="mb-1"><strong>Description:</strong></p>
-            <p class="text-muted">{{ $product->description ?? 'N/A' }}</p>
-        </div>
+            <div>
+                <p class="text-yellow-500 font-medium mb-1">Description:</p>
+                <p class="text-slate-400">{{ $product->description ?? 'N/A' }}</p>
+            </div>
 
-        <div class="mb-2">
-            <p class="mb-1"><strong>Price:</strong></p>
-            <p class="text-muted">${{ number_format($product->price, 2) }}</p>
+            <div>
+                <p class="text-yellow-500 font-medium mb-1">Price:</p>
+                <p class="text-yellow-500 font-bold">Rs {{ number_format($product->price, 2) }}</p>
+            </div>
+
+            <div>
+                <p class="text-yellow-500 font-medium mb-1">Status:</p>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold
+                    {{ $product->is_available ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400' }}">
+                    {{ $product->is_available ? 'Available' : 'Out of Stock' }}
+                </span>
+            </div>
         </div>
     </div>
 </div>
 
 <style>
- .card {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
-        border: 2px solid #00bcd4 !important;
-        box-shadow: 0 0 12px rgba(0, 188, 212, 0.5) !important;
-        border-radius: 10px;
-    }
-    hr {
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg,
-            rgba(0,0,0,0) 0%, 
-            rgba(0, 188, 212, 0.8) 20%, 
-            #00bcd4 50%, 
-            rgba(0, 188, 212, 0.8) 80%, 
-            rgba(0,0,0,0) 100%);
-        margin: 15px 0;
-    }
-    .text-white {
-        color: white !important;
-    }
-   
-   
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
 </style>
 @endsection
