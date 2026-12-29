@@ -19,7 +19,6 @@ it('redirects hidden system urls away instead of opening them', function (string
     '/reports/sales-summary',
     '/reports/profit-loss',
     '/purchase-reports',
-    '/orders/1/kitchen-print',
 ]);
 
 it('lets normal pages through', function () {
@@ -40,7 +39,9 @@ it('has no hidden system links in sidebar dashboard or orders list', function ()
         expect($layout)->not->toContain($route)
             ->and($dashboard)->not->toContain($route);
     }
-    expect($orders)->not->toContain('orders.kitchen.print')
+    // KP kitchen parchi button is back on orders list (owner decision),
+    // while the Kitchen Display page itself stays hidden above.
+    expect($orders)->toContain('orders.kitchen.print')
         // kept surfaces
         ->and($layout)->toContain("route('dashboard')")
         ->and($layout)->toContain("route('orders.index')")
@@ -59,4 +60,30 @@ it('preserves hidden system code and data files', function () {
     ] as $file) {
         expect(file_exists($file))->toBeTrue();
     }
+});
+
+
+it('lets the KP kitchen parchi print through', function () {
+    foreach (['/orders/1/kitchen-print', '/client/orders/1/kitchen-print'] as $path) {
+        $response = (new HiddenSystemsMiddleware)->handle(
+            Request::create($path),
+            fn () => response('ok')
+        );
+        expect($response->getContent())->toBe('ok');
+    }
+});
+
+it('orders index is Design 2 with small search S.No and KP button', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+
+    expect($orders)->toContain("@section('pos_full_width', '1')") // no sidebar
+        ->and($orders)->toContain('oi-pill') // top pill navigation
+        ->and($orders)->toContain('Today Orders')
+        ->and($orders)->toContain('max-width:280px') // small search option
+        ->and($orders)->toContain('<th>S.No</th>')
+        ->and($orders)->toContain('firstItem()')
+        ->and($orders)->toContain('orders.kitchen.print')
+        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->toContain('data-live-filter')
+        ->and($orders)->not->toContain('fa-search'); // no Filter button
 });

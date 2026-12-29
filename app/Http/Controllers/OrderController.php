@@ -78,7 +78,17 @@ class OrderController extends Controller
             ->pluck('waiter_name');
 
         $orders = $query->with('items.product')->latest()->paginate(50)->withQueryString();
-        return view('orders.index', compact('orders', 'waiters', 'status'));
+
+        // Real stats for the Design 2 cards (business day, unfiltered).
+        $statsBase = Order::getBusinessDayOrders();
+        $stats = [
+            'today_orders' => (clone $statsBase)->count(),
+            'unprinted' => (clone $statsBase)->where('printed', false)->count(),
+            'printed' => (clone $statsBase)->where('printed', true)->count(),
+            'grand_total' => (clone $statsBase)->sum('total_amount'),
+        ];
+
+        return view('orders.index', compact('orders', 'waiters', 'status', 'stats'));
     }
 
     public function store(Request $request)
