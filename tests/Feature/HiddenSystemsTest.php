@@ -124,3 +124,24 @@ it('orders index has no header texts or top pill navigation', function () {
         ->and($orders)->toContain('<th>S.No</th>')
         ->and($orders)->toContain('>KP</a>');
 });
+
+it('orders index stats and filters are one single line Design 1 bar', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+
+    // one single line: box, stats and filters all nowrap flex on desktop
+    expect($orders)->toContain('.oi-box{display:flex;align-items:center;gap:18px;flex-wrap:nowrap')
+        ->and($orders)->toContain('.oi-stats{display:flex;align-items:center')
+        ->and($orders)->toContain('.oi-filters{display:flex;align-items:center;gap:12px;flex-wrap:nowrap')
+        // 4 stats then search / waiter / print status / reset, in order
+        ->and(strpos($orders, 'Today Orders'))->toBeLessThan(strpos($orders, 'Unprinted'))
+        ->and(strpos($orders, 'Grand Total'))->toBeLessThan(strpos($orders, 'oiSearch'))
+        ->and(strpos($orders, 'oiSearch'))->toBeLessThan(strpos($orders, 'oiWaiter'))
+        ->and(strpos($orders, 'oiWaiter'))->toBeLessThan(strpos($orders, 'oiStatus'))
+        ->and(strpos($orders, 'oiStatus'))->toBeLessThan(strpos($orders, '>Reset</a>'))
+        // kept: small live search, S.No, KP, Cancel/Add Order, no header/pills
+        ->and($orders)->toContain('max-width:280px')
+        ->and($orders)->toContain('data-live-filter')
+        ->and($orders)->toContain('<th>S.No</th>')
+        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->not->toContain('oi-pill');
+});
