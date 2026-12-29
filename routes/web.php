@@ -27,6 +27,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockDashboardController;
 use App\Http\Controllers\SupplierLedgerController;
 use App\Http\Controllers\TableBoardController;
+use App\Http\Controllers\WaiterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -211,6 +212,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/reports/profit-loss/export', [PnlController::class, 'exportCsv'])
             ->middleware('permission:finance.export|finance.pnl')
             ->name('reports.pnl.export');
+
+        Route::prefix('waiters')->name('waiters.')->group(function () {
+            Route::get('/', [WaiterController::class, 'index'])->middleware('permission:orders.view')->name('index');
+            Route::post('/', [WaiterController::class, 'store'])->middleware('permission:orders.edit')->name('store');
+            Route::put('/{waiter}', [WaiterController::class, 'update'])->middleware('permission:orders.edit')->name('update');
+            Route::delete('/{waiter}', [WaiterController::class, 'destroy'])->middleware('permission:orders.edit')->name('destroy');
+        });
 
         Route::prefix('customers')->name('customers.')->group(function () {
             Route::get('/', [CustomerController::class, 'index'])->middleware('permission:customers.view')->name('index');

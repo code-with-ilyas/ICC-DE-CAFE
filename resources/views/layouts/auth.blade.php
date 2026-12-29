@@ -409,6 +409,16 @@
 
 
 
+                            @if(Route::has('waiters.index') && $u->hasPermission('orders.view'))
+                                <li class="sidebar-nav-item" data-nav-label="waiters staff serving">
+                                    <a href="{{ route('waiters.index') }}" title="Waiters"
+                                       class="icc-nav-link {{ request()->routeIs('waiters.*') ? 'nav-link-active' : '' }}">
+                                        <i class="fas fa-user-tie nav-icon"></i>
+                                        <span class="sidebar-label truncate">Waiters</span>
+                                    </a>
+                                </li>
+                            @endif
+
                             @if($u->hasPermission('purchases.view'))
                                 <li class="sidebar-nav-item" data-nav-label="purchases suppliers stock in">
                                     <a href="{{ route('purchases.index') }}" title="Purchases"

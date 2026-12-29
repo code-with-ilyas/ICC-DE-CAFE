@@ -39,10 +39,18 @@
         </div>
 
         <div>
-            <label for="waiter_name" class="block text-slate-300 text-sm font-medium mb-2">Waiter Name</label>
-            <input type="text" id="waiter_name" name="waiter_name"
-                value="{{ old('waiter_name', $order->waiter_name ?? '') }}"
+            <label for="waiter_name" class="block text-slate-300 text-sm font-medium mb-2">Waiter</label>
+            <select id="waiter_name" name="waiter_name"
                 class="w-full px-4 py-2.5 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                <option value="">Select Waiter</option>
+                @php $selectedWaiter = old('waiter_name', $order->waiter_name ?? ''); @endphp
+                @foreach($waiters ?? [] as $waiter)
+                    <option value="{{ $waiter->name }}" {{ $selectedWaiter === $waiter->name ? 'selected' : '' }}>{{ $waiter->name }}</option>
+                @endforeach
+                @if($selectedWaiter && !($waiters ?? collect())->contains('name', $selectedWaiter))
+                    <option value="{{ $selectedWaiter }}" selected>{{ $selectedWaiter }} (old)</option>
+                @endif
+            </select>
         </div>
 
         <br>
