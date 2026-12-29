@@ -121,7 +121,7 @@
                         </td>
                         <td>
                             @if($counterStatus === 'new')
-                                <form method="POST" action="{{ route('orders.counter-status', $order) }}" target="_blank" class="oi-next-form">
+                                <form method="POST" action="{{ route('orders.counter-status', $order) }}" class="oi-next-form">
                                     @csrf
                                     <button type="submit" class="oi-next oi-next-kp">KP Print</button>
                                 </form>
@@ -139,9 +139,6 @@
                                 <span class="oi-next oi-next-closed">Closed</span>
                             @endif
                             <div class="oi-actions">
-                                @if($oiUser && $oiUser->hasPermission('orders.print'))
-                                    <a href="{{ route('orders.kitchen.print', $order) }}" target="_blank" rel="noopener" class="oi-mini" title="Kitchen Parchi (KP)">KP</a>
-                                @endif
                                 <a href="{{ route('orders.edit', $order) }}" class="oi-mini">Edit</a>
                                 <a href="{{ route('orders.print', $order) }}" class="oi-mini">Receipt</a>
                                 @if($oiUser && $oiUser->hasPermission('orders.delete'))
