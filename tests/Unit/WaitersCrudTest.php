@@ -33,3 +33,11 @@ it('order create and edit select waiter instead of free text', function () {
         ->and($orders)->toContain('resolveWaiterName')
         ->and($orders)->toContain('Waiter::activeForSelect()');
 });
+
+it('sidebar has no footer user card and links have space', function () {
+    $layout = file_get_contents(__DIR__ . '/../../resources/views/layouts/auth.blade.php');
+    expect($layout)->not->toContain('Sticky User Profile Card')
+        ->and($layout)->not->toContain('sidebar-user-card')
+        ->and($layout)->toContain('space-y-1.5')
+        ->and($layout)->toContain("route('logout')");
+});
