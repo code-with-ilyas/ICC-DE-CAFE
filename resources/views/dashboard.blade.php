@@ -48,12 +48,6 @@
                         <i class="fas fa-plus"></i> New POS Order
                     </a>
                 @endif
-                @if($u && $u->hasAnyPermission(['finance.pnl', 'reports.sales_summary']))
-                    <a href="{{ route('reports.pnl') }}"
-                       class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-amber-300 border border-slate-700 transition flex items-center gap-2 text-decoration-none">
-                        <i class="fas fa-scale-balanced"></i> Profit &amp; Loss
-                    </a>
-                @endif
                 <button type="button" onclick="location.reload()"
                         class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
                     <i class="fas fa-rotate-right text-amber-400"></i> Refresh
@@ -149,40 +143,6 @@
     <!-- Live Operations Quick Status Strip -->
     @if(isset($opsAlerts))
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="{{ route('shifts.index') }}" class="bg-slate-800 rounded-2xl border border-slate-700 hover:border-amber-400/50 p-4 flex items-center justify-between transition text-decoration-none shadow">
-            <div class="min-w-0 pr-2">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Cashier Shift</div>
-                <div class="text-sm font-bold truncate mt-0.5 {{ $opsAlerts['active_shift'] ? 'text-emerald-400' : 'text-amber-300' }}">
-                    {{ $opsAlerts['active_shift'] ? 'Shift #' . $opsAlerts['active_shift']->id . ' Open' : 'Open a Shift' }}
-                </div>
-            </div>
-            <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-amber-400 shrink-0">
-                <i class="fas fa-cash-register text-sm"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('kds.index') }}" class="bg-slate-800 rounded-2xl border border-slate-700 hover:border-amber-400/50 p-4 flex items-center justify-between transition text-decoration-none shadow">
-            <div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Kitchen Queue (KDS)</div>
-                <div class="text-sm font-bold text-white mt-0.5">{{ $opsAlerts['kds_active'] }} Active Tickets</div>
-            </div>
-            <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-sky-400 shrink-0">
-                <i class="fas fa-fire-burner text-sm"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('cafe.admin.orders') }}" class="bg-slate-800 rounded-2xl border border-slate-700 hover:border-amber-400/50 p-4 flex items-center justify-between transition text-decoration-none shadow">
-            <div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Online Orders</div>
-                <div class="text-sm font-bold mt-0.5 {{ $opsAlerts['online_pending'] > 0 ? 'text-amber-300' : 'text-emerald-400' }}">
-                    {{ $opsAlerts['online_pending'] }} Pending Confirmation
-                </div>
-            </div>
-            <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-emerald-400 shrink-0">
-                <i class="fas fa-bag-shopping text-sm"></i>
-            </div>
-        </a>
-
         <a href="{{ route('admin.backups.index') }}" class="bg-slate-800 rounded-2xl border border-slate-700 hover:border-amber-400/50 p-4 flex items-center justify-between transition text-decoration-none shadow">
             <div class="min-w-0 pr-2">
                 <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Latest SQL Backup</div>
@@ -255,9 +215,6 @@
                 <h2 class="text-base font-bold text-white">30-Day Revenue Overview</h2>
                 <p class="text-xs text-slate-400">Rolling daily sales trajectory over the past month</p>
             </div>
-            <a href="{{ route('reports.sales_summary') }}" class="text-xs font-semibold text-amber-300 hover:underline">
-                Full Sales Summary <i class="fas fa-arrow-right ml-1"></i>
-            </a>
         </div>
         <div class="p-5 h-60">
             <canvas id="thirtyDayChart"></canvas>

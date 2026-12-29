@@ -154,12 +154,6 @@
                                     Edit
                                 </a>
 
-                                <!-- Kitchen Print Button -->
-                                <a href="{{ route('orders.kitchen.print', $order->id) }}"
-                                    class="px-1.5 py-0.5 text-[9px] font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 transition">
-                                    Kitchen
-                                </a>
-
                                 <!-- Receipt Print Button -->
                                 <a href="{{ route('orders.print', $order) }}"
                                     class="px-1.5 py-0.5 text-[9px] font-semibold text-white bg-amber-500 rounded hover:bg-amber-600 transition">

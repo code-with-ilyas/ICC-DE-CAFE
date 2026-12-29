@@ -273,14 +273,6 @@
             $parts = preg_split('/\s+/', trim($u->name));
             $userInitials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($parts[1], 0, 1) : substr($parts[0], 1, 1)));
         }
-        $pendingOnlineCount = 0;
-        if ($u && $u->hasPermission('online_orders.view')) {
-            try {
-                $pendingOnlineCount = \App\Models\OnlineOrder::where('order_status', 'pending')->count();
-            } catch (\Throwable $e) {
-                $pendingOnlineCount = 0;
-            }
-        }
         $deletedCount = 0;
         if ($u && $u->hasPermission('orders.restore')) {
             try {
@@ -402,31 +394,7 @@
                                 </li>
                             @endif
 
-                            @if($u->hasPermission('online_orders.view'))
-                                <li class="sidebar-nav-item" data-nav-label="online orders web delivery">
-                                    <a href="{{ route('cafe.admin.orders') }}" title="Online Orders"
-                                       class="icc-nav-link {{ request()->routeIs('cafe.admin.*') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-bag-shopping nav-icon"></i>
-                                        <span class="sidebar-label truncate">Online Orders</span>
-                                        @if($pendingOnlineCount > 0)
-                                            <span class="sidebar-badge ml-auto bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                                {{ $pendingOnlineCount }}
-                                            </span>
-                                        @endif
-                                    </a>
-                                </li>
-                            @endif
 
-                            @if(Route::has('kds.index') && $u->hasAnyPermission(['kds.view', 'orders.view', 'orders.print']))
-                                <li class="sidebar-nav-item" data-nav-label="kds kitchen display screen queue cooking">
-                                    <a href="{{ route('kds.index') }}" title="Kitchen Display (KDS)"
-                                       class="icc-nav-link {{ request()->routeIs('kds.*') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-fire-burner nav-icon"></i>
-                                        <span class="sidebar-label truncate">Kitchen Display</span>
-                                        <span class="sidebar-badge ml-auto text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">KDS</span>
-                                    </a>
-                                </li>
-                            @endif
 
                             @if(Route::has('tables.index') && $u->hasAnyPermission(['tables.view', 'orders.view']))
                                 <li class="sidebar-nav-item" data-nav-label="tables floor board dine in occupancy">
@@ -438,35 +406,8 @@
                                 </li>
                             @endif
 
-                            @if(Route::has('shifts.index') && $u->hasAnyPermission(['shifts.view', 'shifts.manage', 'reports.sales_summary']))
-                                <li class="sidebar-nav-item" data-nav-label="cashier shift z report cash drawer closing">
-                                    <a href="{{ route('shifts.index') }}" title="Cashier Shifts &amp; Z-Report"
-                                       class="icc-nav-link {{ request()->routeIs('shifts.*') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-cash-register nav-icon"></i>
-                                        <span class="sidebar-label truncate">Shifts &amp; Z-Report</span>
-                                    </a>
-                                </li>
-                            @endif
 
-                            @if($u->hasPermission('reports.sales_summary'))
-                                <li class="sidebar-nav-item" data-nav-label="sales summary revenue">
-                                    <a href="{{ route('reports.sales_summary') }}" title="Sales Summary"
-                                       class="icc-nav-link {{ request()->routeIs('reports.sales_summary') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-chart-simple nav-icon"></i>
-                                        <span class="sidebar-label truncate">Sales Summary</span>
-                                    </a>
-                                </li>
-                            @endif
 
-                            @if($u->hasPermission('reports.view'))
-                                <li class="sidebar-nav-item" data-nav-label="reports analytics">
-                                    <a href="{{ route('reports.index') }}" title="Reports"
-                                       class="icc-nav-link {{ request()->routeIs('reports.index') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-chart-bar nav-icon"></i>
-                                        <span class="sidebar-label truncate">Reports</span>
-                                    </a>
-                                </li>
-                            @endif
 
                             @if($u->hasPermission('purchases.view'))
                                 <li class="sidebar-nav-item" data-nav-label="purchases suppliers stock in">
@@ -558,15 +499,6 @@
                                         <span class="sidebar-section-title text-[10px] font-bold uppercase tracking-widest text-[#7E9A90]">Finance &amp; CRM</span>
                                     </div>
                                 </li>
-                                @if($u->hasAnyPermission(['finance.pnl', 'reports.sales_summary']) && Route::has('reports.pnl'))
-                                    <li class="sidebar-nav-item" data-nav-label="profit loss pnl financial statement export">
-                                        <a href="{{ route('reports.pnl') }}" title="Profit &amp; Loss (P&amp;L)"
-                                           class="icc-nav-link {{ request()->routeIs('reports.pnl*') ? 'nav-link-active' : '' }}">
-                                            <i class="fas fa-scale-balanced nav-icon"></i>
-                                            <span class="sidebar-label truncate">Profit &amp; Loss (P&amp;L)</span>
-                                        </a>
-                                    </li>
-                                @endif
                                 @if($u->hasPermission('expenses.view'))
                                     <li class="sidebar-nav-item" data-nav-label="expenses accounts bills">
                                         <a href="{{ route('expenses.index') }}" title="Expenses"
@@ -784,17 +716,6 @@
                         </a>
                     @endif
 
-                    @if($u && $u->hasPermission('online_orders.view'))
-                        <a href="{{ route('cafe.admin.orders') }}"
-                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition text-decoration-none"
-                           style="background: var(--admin-card); border: 1px solid var(--admin-border); color: var(--admin-text);">
-                            <i class="fas fa-bell text-amber-400"></i>
-                            <span class="hidden md:inline">Online</span>
-                            @if($pendingOnlineCount > 0)
-                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">{{ $pendingOnlineCount }}</span>
-                            @endif
-                        </a>
-                    @endif
 
                     <!-- Admin Light/Dark Mode Toggle -->
                     <button type="button" onclick="toggleAdminMode()" id="adminModeBtn" title="Switch Dark / Light Workspace"
