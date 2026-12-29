@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * dashboard. No controller, view, table or data is deleted, so
  * removing this middleware from bootstrap/app.php shows them again.
  * The public cafe menu / customer online ordering stays untouched.
+ * Kitchen parchi (KP) print is allowed again (owner decision
+ * 2026-12-29); only the Kitchen Display page stays hidden.
  */
 class HiddenSystemsMiddleware
 {
@@ -37,11 +39,6 @@ class HiddenSystemsMiddleware
                 $hidden = true;
                 break;
             }
-        }
-
-        // Kitchen print belongs to the hidden Kitchen Display system.
-        if (!$hidden && preg_match('#^(client/)?orders/[^/]+/kitchen-print$#', $path)) {
-            $hidden = true;
         }
 
         if ($hidden) {
