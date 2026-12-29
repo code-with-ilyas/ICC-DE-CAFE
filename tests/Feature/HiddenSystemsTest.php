@@ -145,3 +145,46 @@ it('orders index stats and filters are one single line Design 1 bar', function (
         ->and($orders)->toContain('>KP</a>')
         ->and($orders)->not->toContain('oi-pill');
 });
+
+it('orders index has counter manual status Design 1 tabs and one next button', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+    $controller = file_get_contents(app_path('Http/Controllers/OrderController.php'));
+    $routes = file_get_contents(base_path('routes/web.php'));
+
+    // tabs with counts
+    expect($orders)->toContain('oi-tabs')
+        ->and($orders)->toContain("'all' => 'All Orders'")
+        ->and($orders)->toContain("'kitchen' => 'Kitchen'")
+        ->and($orders)->toContain("'ready' => 'Ready'")
+        ->and($orders)->toContain("'running' => 'Table Running'")
+        ->and($orders)->toContain("'closed' => 'Closed'")
+        ->and($orders)->toContain('tabCounts')
+        // status + one next button flow
+        ->and($orders)->toContain('<th>Status</th><th>Next Step</th>')
+        ->and($orders)->toContain('>KP Print</button>')
+        ->and($orders)->toContain('>Ready / Served</button>')
+        ->and($orders)->toContain('>Paid / Close</button>')
+        ->and($orders)->toContain('orders.counter-status')
+        // kept: one-line bar, small search, S.No, KP/Edit/Receipt/trash, Cancel
+        ->and($orders)->toContain('max-width:280px')
+        ->and($orders)->toContain('<th>S.No</th>')
+        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->toContain('oi-cancel')
+        ->and($orders)->not->toContain('oi-pill')
+        // backend flow on existing kitchen_status, no kitchen screen
+        ->and($controller)->toContain('advanceCounterStatus')
+        ->and($controller)->toContain("'kitchen_status' => 'preparing'")
+        ->and($controller)->toContain("'kitchen_status' => 'served'")
+        ->and($controller)->toContain("'kitchen_status' => 'closed'")
+        ->and($controller)->toContain("'payment_status' => 'paid'")
+        ->and($routes)->toContain("name('orders.counter-status')");
+});
+
+it('maps existing kitchen status to counter status', function () {
+    expect((new \App\Models\Order(['kitchen_status' => 'pending']))->counterStatus())->toBe('new')
+        ->and((new \App\Models\Order(['kitchen_status' => null]))->counterStatus())->toBe('new')
+        ->and((new \App\Models\Order(['kitchen_status' => 'preparing']))->counterStatus())->toBe('kitchen')
+        ->and((new \App\Models\Order(['kitchen_status' => 'ready']))->counterStatus())->toBe('ready')
+        ->and((new \App\Models\Order(['kitchen_status' => 'served']))->counterStatus())->toBe('ready')
+        ->and((new \App\Models\Order(['kitchen_status' => 'closed']))->counterStatus())->toBe('closed');
+});

@@ -40,6 +40,17 @@ class Order extends Model
         'deleted_at' => 'datetime',
     ];
 
+    /** Counter manual status: new -> kitchen -> ready/served -> closed. */
+    public function counterStatus(): string
+    {
+        return match ($this->kitchen_status) {
+            'preparing' => 'kitchen',
+            'ready', 'served' => 'ready',
+            'closed' => 'closed',
+            default => 'new',
+        };
+    }
+
     public function shift()
     {
         return $this->belongsTo(CashierShift::class, 'cashier_shift_id');
