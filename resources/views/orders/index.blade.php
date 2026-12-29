@@ -174,6 +174,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+    // Daily reset: business day khatam honay (default raat 1 baje) par
+    // khula page khud refresh ho jaye taake tables/stats naye din ke hon.
+    (function () {
+        var resetAt = Date.parse(@json($businessDayEndsAt ?? null));
+        if (!isNaN(resetAt)) {
+            var wait = resetAt - Date.now() + 1000;
+            if (wait > 0 && wait < 86400000) {
+                setTimeout(function () { window.location.reload(); }, wait);
+            }
+        }
+    })();
+
     function confirmDelete(orderId) {
         Swal.fire({
             title: 'Are you sure?',
