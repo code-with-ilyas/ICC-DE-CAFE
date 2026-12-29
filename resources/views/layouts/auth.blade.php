@@ -570,11 +570,11 @@
                             @endif
 
                             @if($u->hasPermission('settings.manage') && Route::has('admin.settings.index'))
-                                <li class="sidebar-nav-item" data-nav-label="cafe pos settings tax receipt currency">
-                                    <a href="{{ route('admin.settings.index') }}" title="Cafe & POS Settings"
+                                <li class="sidebar-nav-item" data-nav-label="settings brand logo contact pos daily cutoff receipt footer">
+                                    <a href="{{ route('admin.settings.index') }}" title="Settings"
                                        class="icc-nav-link {{ request()->routeIs('admin.settings.*') ? 'nav-link-active' : '' }}">
                                         <i class="fas fa-sliders nav-icon"></i>
-                                        <span class="sidebar-label truncate">Cafe &amp; POS Settings</span>
+                                        <span class="sidebar-label truncate">Settings</span>
                                     </a>
                                 </li>
                             @endif
@@ -595,16 +595,6 @@
                                        class="icc-nav-link {{ request()->routeIs('admin.backups.*') ? 'nav-link-active' : '' }}">
                                         <i class="fas fa-database nav-icon"></i>
                                         <span class="sidebar-label truncate">DB Backups</span>
-                                    </a>
-                                </li>
-                            @endif
-
-                            @if($u->hasPermission('settings.manage'))
-                                <li class="sidebar-nav-item" data-nav-label="site brand footer settings logo favicon contact">
-                                    <a href="{{ route('admin.footer-settings.index') }}" title="Site &amp; Brand Settings"
-                                       class="icc-nav-link {{ request()->routeIs('admin.footer-settings.*', 'admin.site-settings.*') ? 'nav-link-active' : '' }}">
-                                        <i class="fas fa-globe nav-icon"></i>
-                                        <span class="sidebar-label truncate">Site &amp; Brand Settings</span>
                                     </a>
                                 </li>
                             @endif
@@ -808,8 +798,8 @@
                                                 <i class="fas fa-sliders"></i>
                                             </span>
                                             <div class="min-w-0">
-                                                <div>Cafe &amp; POS Settings</div>
-                                                <div class="text-[10px]" style="color: var(--admin-text-muted);">Tax, currency &amp; receipts</div>
+                                                <div>Settings</div>
+                                                <div class="text-[10px]" style="color: var(--admin-text-muted);">Brand, contact, POS &amp; receipts</div>
                                             </div>
                                         </a>
                                     @endif

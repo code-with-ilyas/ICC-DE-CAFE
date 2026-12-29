@@ -12,10 +12,8 @@ class FooterSettingController extends Controller
 {
     public function index()
     {
-        $footer = FooterSetting::getInstance();
-        $site = CafeSetting::allCached();
-
-        return view('admin.footer-settings', compact('footer', 'site'));
+        // Unified Settings page: old Site & Brand / Footer links land here.
+        return redirect()->route('admin.settings.index');
     }
 
     public function update(Request $request)
