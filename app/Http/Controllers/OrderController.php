@@ -11,11 +11,32 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockLog;
+use App\Models\Waiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    /** Selected waiter must exist (active); old order name stays valid on edit. */
+    private function resolveWaiterName(?string $name, ?string $existing = null): ?string
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return null;
+        }
+        if ($existing !== null && $name === $existing) {
+            return $name;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('waiters')
+            && ! Waiter::active()->where('name', $name)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'waiter_name' => 'Selected waiter is not in the Waiters list. Pehle Waiters page se add karen.',
+            ]);
+        }
+
+        return $name;
+    }
+
     public function index(Request $request)
     {
         if ($request->has('print')) {
@@ -94,6 +115,8 @@ class OrderController extends Controller
             'items.*.discount_percent' => 'nullable|numeric|min:0|max:100',
             'global_discount_percent' => 'nullable|numeric|min:0|max:100',
         ]);
+
+        $validated['waiter_name'] = $this->resolveWaiterName($validated['waiter_name'] ?? null);
 
         return DB::transaction(function () use ($validated, $orderToken) {
 
@@ -230,6 +253,8 @@ class OrderController extends Controller
             'items.*.is_new' => 'nullable|in:0,1',
         ]);
 
+        $validated['waiter_name'] = $this->resolveWaiterName($validated['waiter_name'] ?? null, $order->waiter_name);
+
         DB::transaction(function () use ($validated, $order) {
 
             // Get existing item IDs before we delete them
@@ -335,13 +360,14 @@ class OrderController extends Controller
         }])->orderBy('name')->get();
         $tables = CafeTable::where('is_active', true)->orderBy('sort_order')->get();
         $crmCustomers = Customer::orderBy('name')->get(['id', 'name', 'phone']);
+        $waiters = Waiter::activeForSelect();
         $taxRate = (float) CafeSetting::get('tax_rate', 0);
         $serviceRate = (float) CafeSetting::get('service_charge_rate', 0);
         $currency = CafeSetting::get('currency_symbol', 'Rs');
         $preselectedTable = trim((string) $request->query('table', ''));
 
         return view('orders.create', compact(
-            'products', 'categories', 'tables', 'crmCustomers',
+            'products', 'categories', 'tables', 'crmCustomers', 'waiters',
             'taxRate', 'serviceRate', 'currency', 'preselectedTable'
         ));
     }
@@ -350,8 +376,9 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($id);
         $products = Product::all();
+        $waiters = Waiter::activeForSelect();
 
-        return view('orders.edit', compact('order', 'products'));
+        return view('orders.edit', compact('order', 'products', 'waiters'));
     }
 
     public function destroy(Order $order)

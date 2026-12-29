@@ -105,10 +105,6 @@
             html.sidebar-is-collapsed .icc-sidebar .sidebar-brand-link {
                 justify-content: center;
             }
-            html.sidebar-is-collapsed .icc-sidebar .sidebar-user-card {
-                justify-content: center;
-                padding: 0.5rem;
-            }
         }
 
         .icc-nav-link {
@@ -344,7 +340,7 @@
             <!-- Scrollable Navigation List -->
             <div class="flex-1 overflow-y-auto px-4 pb-4" style="scrollbar-width: thin; scrollbar-color: rgba(234, 179, 8, 0.35) transparent;">
                 <nav class="mt-1" id="sidebarNavList">
-                    <ul class="flex flex-col w-full space-y-1 p-0 m-0 list-none">
+                    <ul class="flex flex-col w-full space-y-1.5 p-0 m-0 list-none">
 
                         @if($u && $u->isStaff())
                             <li class="sidebar-group-header px-3 pt-1 pb-1">
@@ -408,6 +404,16 @@
 
 
 
+
+                            @if(Route::has('waiters.index') && $u->hasPermission('orders.view'))
+                                <li class="sidebar-nav-item" data-nav-label="waiters staff serving">
+                                    <a href="{{ route('waiters.index') }}" title="Waiters"
+                                       class="icc-nav-link {{ request()->routeIs('waiters.*') ? 'nav-link-active' : '' }}">
+                                        <i class="fas fa-user-tie nav-icon"></i>
+                                        <span class="sidebar-label truncate">Waiters</span>
+                                    </a>
+                                </li>
+                            @endif
 
                             @if($u->hasPermission('purchases.view'))
                                 <li class="sidebar-nav-item" data-nav-label="purchases suppliers stock in">
@@ -641,34 +647,6 @@
                 </nav>
             </div>
 
-            <!-- Sticky User Profile Card at End of Sidebar -->
-            @if($u)
-                <div class="shrink-0 p-3 sticky bottom-0 z-10" style="background: #07100D; border-top: 1px solid rgba(234, 179, 8, 0.20);">
-                    <a href="{{ route('profile.edit') }}"
-                       title="{{ $u->name }} ({{ $u->role_display_name }})"
-                       class="sidebar-user-card flex items-center gap-3 p-2.5 rounded-2xl text-decoration-none transition hover:border-amber-400/45"
-                       style="background: rgba(18, 35, 30, 0.92); border: 1px solid rgba(234, 179, 8, 0.20);">
-                        @if($userAvatarUrl)
-                            <img src="{{ $userAvatarUrl }}" alt="{{ $u->name }}"
-                                 class="w-9 h-9 rounded-xl object-cover shrink-0 shadow border border-amber-400/40">
-                        @else
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0 shadow"
-                                 style="background: linear-gradient(135deg, #FDE047, #EAB308); color: #0B1613;">
-                                {{ $userInitials }}
-                            </div>
-                        @endif
-                        <div class="sidebar-user-meta min-w-0 flex-1">
-                            <div class="text-xs font-bold text-white truncate">{{ $u->name }}</div>
-                            <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 truncate">
-                                    {{ $u->role_display_name }}
-                                </span>
-                            </div>
-                        </div>
-                        <i class="sidebar-user-meta fas fa-chevron-right text-[10px] text-amber-400/60"></i>
-                    </a>
-                </div>
-            @endif
         </aside>
 
         <!-- Main Workspace Wrapper -->

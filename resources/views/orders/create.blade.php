@@ -60,13 +60,19 @@
 
             <div>
                 <label for="waiter_name" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Waiter Name
+                    Waiter
                 </label>
 
-                <input type="text" id="waiter_name" name="waiter_name"
-                    value="{{ old('waiter_name', $order->waiter_name ?? '') }}"
-                    placeholder="Optional"
+                <select id="waiter_name" name="waiter_name"
                     class="w-full px-3.5 py-2.5 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <option value="">Select Waiter</option>
+                    @foreach($waiters ?? [] as $waiter)
+                        <option value="{{ $waiter->name }}" {{ old('waiter_name') === $waiter->name ? 'selected' : '' }}>{{ $waiter->name }}</option>
+                    @endforeach
+                </select>
+                @if(($waiters ?? collect())->isEmpty())
+                    <a href="{{ route('waiters.index') }}" class="text-[11px] text-amber-300 hover:underline">Pehle Waiters page se waiter add karen</a>
+                @endif
             </div>
 
             <div>
