@@ -3,8 +3,8 @@
 @section('content')
 <div class="flex justify-center py-6 bg-white-900 min-h-screen">
     <form action="{{ route('orders.store') }}" method="POST"
-        class="w-full max-w-5xl bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6 overflow-y-auto"
-        style="max-height: 85vh;">
+        class="w-full max-w-[1400px] bg-slate-800 rounded-2xl shadow-xl border border-slate-700 p-6 overflow-y-auto"
+        >
         @csrf
 
         {{-- Prevent duplicate order submission --}}
@@ -16,6 +16,7 @@
                 class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition shadow-md">
                 <i class="fas fa-arrow-left mr-1"></i> Show Orders
             </a>
+            <h5 class="text-white font-extrabold text-lg tracking-wide"><i class="fas fa-cash-register text-yellow-500 mr-2"></i>POS Sale</h5>
 
             <button type="submit" id="create-order-btn"
                 class="px-5 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition flex items-center gap-2 shadow-md">
@@ -24,8 +25,10 @@
             </button>
         </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-10 gap-5 items-start">
+            <div class="lg:col-span-7 min-w-0">
         {{-- Customer, Table & Order Type --}}
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
             <div>
                 <label for="customer_name" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
                     Customer Name *
@@ -88,63 +91,29 @@
             </div>
         </div>
 
-        {{-- Quick-Tap Visual Menu Palette --}}
-        <div class="border border-slate-700 rounded-xl p-4 mb-5 bg-slate-900/60">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h6 class="text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-bolt text-yellow-500"></i> Quick-Tap Visual Menu
-                </h6>
-                <input type="text" id="posVisualMenuSearch" placeholder="Instant filter menu items..."
-                       class="px-3 py-1.5 text-xs bg-slate-800 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-yellow-500 w-56">
-            </div>
-
-            <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3" id="posCatTabs">
-                <button type="button" onclick="filterPosMenuCat('all', this)"
-                        class="pos-cat-tab px-3 py-1 rounded-full text-[11px] font-bold bg-yellow-500 text-slate-900 shrink-0">
-                    All Items
-                </button>
-                @foreach($categories ?? [] as $cat)
-                    @if($cat->products->count() > 0)
-                        <button type="button" onclick="filterPosMenuCat('{{ $cat->category_id }}', this)"
-                                class="pos-cat-tab px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-yellow-500/50 shrink-0">
-                            {{ $cat->name }}
-                        </button>
-                    @endif
-                @endforeach
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1" id="posVisualGrid">
-                @foreach($categories ?? [] as $cat)
-                    @foreach($cat->products as $vp)
-                        <button type="button"
-                                data-cat-id="{{ $cat->category_id }}"
-                                data-name="{{ strtolower($vp->name) }}"
-                                onclick='quickAddProduct({{ (int)$vp->product_id }}, @json($vp->name), {{ (float)$vp->price }})'
-                                class="pos-visual-card text-left p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-yellow-500 transition flex flex-col justify-between">
-                            <span class="text-xs font-bold text-white line-clamp-2 leading-snug">{{ $vp->name }}</span>
-                            <span class="text-[11px] font-extrabold text-amber-400 mt-1">{{ $currency ?? 'Rs' }} {{ number_format($vp->price, 0) }}</span>
-                        </button>
-                    @endforeach
-                @endforeach
-            </div>
-        </div>
-
         {{-- Order Items Section --}}
-        <div class="border border-yellow-500/30 rounded-xl p-4 mb-6 bg-slate-800">
+        <div class="border border-yellow-500/30 rounded-xl p-4 bg-slate-800">
             <div class="flex justify-between items-center mb-3">
                 <h6 class="text-slate-300 font-semibold text-sm flex items-center gap-2">
                     <i class="fas fa-shopping-cart text-yellow-500"></i>
                     Order Items
                 </h6>
-
-                <button type="button" id="add-item"
-                    class="px-4 py-2 text-sm font-semibold text-slate-900 bg-yellow-500 rounded-lg hover:bg-yellow-600 transition flex items-center gap-2 shadow-md">
-                    <i class="fas fa-plus"></i>
-                    Add Item
-                </button>
             </div>
 
             <hr class="border-slate-700 mb-4">
+            <div class="relative mb-4">
+                <label for="posProductSearch" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">Search Product by Name</label>
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-yellow-500"></i>
+                    <input type="text" id="posProductSearch" autocomplete="off" placeholder="Search product by name..."
+                        class="w-full pl-10 pr-4 py-3 text-sm bg-slate-900 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                </div>
+                <div id="posProductResults" class="absolute top-full left-0 w-full bg-slate-900 border border-slate-600 rounded-xl shadow-2xl mt-1 z-50 max-h-72 overflow-y-auto hidden"></div>
+            </div>
+
+            <div class="hidden md:grid grid-cols-12 gap-3 px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <div class="col-span-5">Product</div><div class="col-span-2">Qty</div><div class="col-span-2">Price</div><div class="col-span-2">Subtotal</div><div class="col-span-1 text-center">Delete</div>
+            </div>
 
             <div id="order-items-container" class="space-y-3">
 
@@ -154,7 +123,7 @@
                     <div class="col-span-5 relative">
                         <input type="text"
                             class="product-search w-full px-3 py-2 text-sm bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
-                            placeholder="Search products..."
+                            placeholder="Search product by name..."
                             autocomplete="off">
 
                         <select class="product-select hidden w-full mt-1"
@@ -216,13 +185,15 @@
 
             </div>
 
+            </div></div>
+            <div class="lg:col-span-3 min-w-0">
             {{-- Payment Method, Charges & Cash Change Calculator --}}
-            <div class="mt-5 pt-4 border-t border-slate-700 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                <div class="lg:col-span-7 space-y-3">
+            <div class="border border-yellow-500/30 rounded-xl p-4 bg-slate-900/70 lg:sticky lg:top-4">
+                <div class="space-y-4">
                     <div>
                         <label class="block text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Payment Method</label>
                         <input type="hidden" name="payment_method" id="payment_method_input" value="cash">
-                        <div class="flex flex-wrap gap-2" id="paymentMethodButtons">
+                        <div class="grid grid-cols-2 gap-2" id="paymentMethodButtons">
                             @foreach([
                                 'cash' => ['Cash', 'fa-money-bill-wave'],
                                 'card' => ['Card', 'fa-credit-card'],
@@ -242,7 +213,7 @@
                     </div>
 
                     <div id="cashCalculatorRow" class="flex flex-wrap items-center gap-3">
-                        <div class="w-44">
+                        <div class="w-full">
                             <label for="cash_received" class="block text-[11px] text-slate-400 mb-1">Cash Received ({{ $currency ?? 'Rs' }})</label>
                             <input type="number" step="0.01" min="0" id="cash_received" name="cash_received"
                                    placeholder="Exact amount"
@@ -261,7 +232,7 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-5 flex flex-col items-end space-y-2">
+                <div class="mt-5 pt-4 border-t border-slate-700 flex flex-col items-end space-y-2">
                     @if(($taxRate ?? 0) > 0 || ($serviceRate ?? 0) > 0)
                         <div class="text-xs text-slate-300 space-y-0.5 text-right w-full max-w-xs">
                             <div class="flex justify-between"><span>Items Subtotal:</span><span id="items-subtotal-display">{{ $currency ?? 'Rs' }} 0.00</span></div>
@@ -282,6 +253,7 @@
                         </span>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
 
@@ -333,8 +305,8 @@
 
         const container = document.getElementById('order-items-container');
 
-        // Add item
-        document.getElementById('add-item').addEventListener('click', function() {
+        // Add a new empty cart row (used when a product is selected from search)
+        function addCartRow() {
 
             const newItem = container.querySelector('.order-item').cloneNode(true);
 
@@ -360,37 +332,32 @@
             itemIndex++;
 
             container.appendChild(newItem);
-        });
+            return newItem;
+        }
 
 
-        // Remove item
+        // Remove item (trash icon)
         document.addEventListener('click', function(e) {
-
-            if (e.target.closest('.remove-item')) {
-
-                if (container.querySelectorAll('.order-item').length > 1) {
-
-                    e.target.closest('.order-item').remove();
-
-                    calculateTotal();
-
-                } else {
-
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Cannot Remove',
-                        text: 'At least one item is required!',
-                        background: '#1e293b',
-                        color: '#fff'
-                    });
-
-                }
+            const btn = e.target.closest('.remove-item');
+            if (!btn) return;
+            const row = btn.closest('.order-item');
+            if (container.querySelectorAll('.order-item').length > 1) {
+                row.remove();
+            } else {
+                row.querySelector('.product-search').value = '';
+                row.querySelector('.product-select').selectedIndex = 0;
+                row.querySelector('.product-name').value = '';
+                row.querySelector('.product-price').value = '';
+                row.querySelector('.quantity').value = 1;
+                row.querySelector('.price').value = '';
+                row.querySelector('.subtotal').value = '0.00';
             }
+            calculateTotal();
         });
 
 
         // Product search functionality
-        document.addEventListener('input', function(e) {
+        function showProductResults(e) {
 
             if (!e.target.classList.contains('product-search')) return;
 
@@ -400,18 +367,11 @@
             const results = row.querySelector('.product-search-results');
             const term = input.value.toLowerCase();
 
-            if (!term || term.length < 1) {
-
-                results.classList.add('hidden');
-                results.innerHTML = '';
-
-                return;
-            }
 
             results.innerHTML = '';
 
             const matchingOptions = Array.from(select.options).filter(opt =>
-                opt.textContent.toLowerCase().includes(term) && opt.value
+                opt.value && (!term || opt.textContent.toLowerCase().includes(term))
             );
 
             if (matchingOptions.length === 0) {
@@ -464,25 +424,29 @@
             });
 
             results.classList.remove('hidden');
-        });
+        }
+        document.addEventListener('input', showProductResults);
+        document.addEventListener('focusin', showProductResults);
+        document.addEventListener('click', showProductResults);
 
 
         // Close search results when clicking outside
         document.addEventListener('click', function(e) {
 
             if (!e.target.classList.contains('product-search')) {
-
                 document.querySelectorAll('.product-search-results')
-                    .forEach(el => {
-                        el.classList.add('hidden');
-                    });
-
+                    .forEach(el => el.classList.add('hidden'));
+            }
+            const mainSearch = document.getElementById('posProductSearch');
+            const mainResults = document.getElementById('posProductResults');
+            if (mainResults && e.target !== mainSearch && !mainResults.contains(e.target)) {
+                mainResults.classList.add('hidden');
             }
         });
 
 
         // Quantity change
-        document.addEventListener('change', function(e) {
+        document.addEventListener('input', function(e) {
 
             if (e.target.classList.contains('quantity')) {
 
@@ -571,39 +535,48 @@
             cashRecEl.addEventListener('input', updateChangeReturn);
         }
 
-        // Quick-Tap Visual Menu Helpers
-        window.filterPosMenuCat = function (catId, btn) {
-            document.querySelectorAll('.pos-cat-tab').forEach(b => {
-                b.className = 'pos-cat-tab px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-yellow-500/50 shrink-0';
-            });
-            if (btn) {
-                btn.className = 'pos-cat-tab px-3 py-1 rounded-full text-[11px] font-bold bg-yellow-500 text-slate-900 shrink-0';
-            }
-            const term = (document.getElementById('posVisualMenuSearch')?.value || '').trim().toLowerCase();
-            document.querySelectorAll('.pos-visual-card').forEach(card => {
-                const cMatch = catId === 'all' || card.getAttribute('data-cat-id') === String(catId);
-                const tMatch = !term || (card.getAttribute('data-name') || '').includes(term);
-                card.style.display = (cMatch && tMatch) ? '' : 'none';
-            });
-            window._activePosCat = catId;
-        };
+        // Main product search: click opens full dropdown, typing filters by name,
+        // selecting an item adds it to the cart (no product blocks).
+        const POS_PRODUCTS = @json(collect($products)->map(fn($pr) => ['id' => (int) $pr->product_id, 'name' => $pr->name, 'price' => (float) $pr->price])->values());
+        const mainSearchInput = document.getElementById('posProductSearch');
+        const mainResultsBox = document.getElementById('posProductResults');
 
-        const vSearch = document.getElementById('posVisualMenuSearch');
-        if (vSearch) {
-            vSearch.addEventListener('input', function () {
-                const term = this.value.trim().toLowerCase();
-                const activeCat = window._activePosCat || 'all';
-                document.querySelectorAll('.pos-visual-card').forEach(card => {
-                    const cMatch = activeCat === 'all' || card.getAttribute('data-cat-id') === String(activeCat);
-                    const tMatch = !term || (card.getAttribute('data-name') || '').includes(term);
-                    card.style.display = (cMatch && tMatch) ? '' : 'none';
+        function renderMainResults() {
+            const term = mainSearchInput.value.trim().toLowerCase();
+            const matches = POS_PRODUCTS.filter(pr => !term || pr.name.toLowerCase().includes(term));
+            mainResultsBox.innerHTML = '';
+            if (!matches.length) {
+                mainResultsBox.innerHTML = '<div class="p-3 text-sm text-slate-400">No product found</div>';
+            }
+            matches.forEach(pr => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center gap-3 px-4 py-2.5 hover:bg-yellow-500/20 cursor-pointer text-white text-sm border-b border-slate-700 last:border-0 transition';
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-semibold';
+                nameSpan.textContent = pr.name;
+                const priceSpan = document.createElement('span');
+                priceSpan.className = 'font-extrabold text-amber-400 shrink-0';
+                priceSpan.textContent = CURRENCY_SYM + ' ' + pr.price.toFixed(2);
+                div.appendChild(nameSpan);
+                div.appendChild(priceSpan);
+                div.addEventListener('click', () => {
+                    addProductToCart(pr.id, pr.name, pr.price);
+                    mainSearchInput.value = '';
+                    mainResultsBox.classList.add('hidden');
+                    mainSearchInput.focus();
                 });
+                mainResultsBox.appendChild(div);
             });
+            mainResultsBox.classList.remove('hidden');
+        }
+        if (mainSearchInput) {
+            mainSearchInput.addEventListener('focus', renderMainResults);
+            mainSearchInput.addEventListener('click', renderMainResults);
+            mainSearchInput.addEventListener('input', renderMainResults);
         }
 
-        window.quickAddProduct = function (productId, productName, price) {
+        function addProductToCart(productId, productName, price) {
             const rows = Array.from(container.querySelectorAll('.order-item'));
-            // 1. If product already exists in cart, increment qty
             for (const r of rows) {
                 const sel = r.querySelector('.product-select');
                 if (sel && String(sel.value) === String(productId)) {
@@ -615,15 +588,8 @@
                     return;
                 }
             }
-
-            // 2. Use first empty row or spawn a new row
             let targetRow = rows.find(r => !r.querySelector('.product-select').value);
-            if (!targetRow) {
-                document.getElementById('add-item').click();
-                const allRows = container.querySelectorAll('.order-item');
-                targetRow = allRows[allRows.length - 1];
-            }
-
+            if (!targetRow) targetRow = addCartRow();
             targetRow.querySelector('.product-select').value = String(productId);
             targetRow.querySelector('.product-search').value = productName;
             targetRow.querySelector('.product-name').value = productName;
@@ -632,7 +598,7 @@
             targetRow.querySelector('.quantity').value = 1;
             targetRow.querySelector('.subtotal').value = parseFloat(price).toFixed(2);
             calculateTotal();
-        };
+        }
 
     });
 </script>
