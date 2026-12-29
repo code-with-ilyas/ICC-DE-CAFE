@@ -865,20 +865,10 @@
             }
 
             window.onafterprint = function() {
-
-                if (window.opener) {
-
-                    window.opener.location.href =
-                        "{{ route('orders.index') }}";
-
-                    window.close();
-
-                } else {
-
-                    window.location.href =
-                        "{{ route('orders.index') }}";
-                }
+                window.location.href = "{{ route('orders.index') }}";
             };
+            // One page print: direct dialog, print/cancel ke baad Orders par wapas.
+            window.addEventListener('load', function() { setTimeout(function() { window.print(); }, 300); });
         </script>
 
 </body>

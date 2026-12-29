@@ -81,8 +81,7 @@ it('orders index is Design 2 with small search S.No and KP button', function () 
         ->and($orders)->toContain('max-width:280px') // small search option
         ->and($orders)->toContain('<th>S.No</th>')
         ->and($orders)->toContain('firstItem()')
-        ->and($orders)->toContain('orders.kitchen.print')
-        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->toContain('>KP Print</button>')
         ->and($orders)->toContain('data-live-filter')
         ->and($orders)->not->toContain('fa-search'); // no Filter button
 });
@@ -122,7 +121,7 @@ it('orders index has no header texts or top pill navigation', function () {
         ->and($orders)->toContain('+ Add Order')
         ->and($orders)->toContain('oi-box')
         ->and($orders)->toContain('<th>S.No</th>')
-        ->and($orders)->toContain('>KP</a>');
+        ->and($orders)->not->toContain('>KP</a>');
 });
 
 it('orders index stats and filters are one single line Design 1 bar', function () {
@@ -142,7 +141,7 @@ it('orders index stats and filters are one single line Design 1 bar', function (
         ->and($orders)->toContain('max-width:280px')
         ->and($orders)->toContain('data-live-filter')
         ->and($orders)->toContain('<th>S.No</th>')
-        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->not->toContain('>KP</a>')
         ->and($orders)->not->toContain('oi-pill');
 });
 
@@ -168,7 +167,7 @@ it('orders index has counter manual status Design 1 tabs and one next button', f
         // kept: one-line bar, small search, S.No, KP/Edit/Receipt/trash, Cancel
         ->and($orders)->toContain('max-width:280px')
         ->and($orders)->toContain('<th>S.No</th>')
-        ->and($orders)->toContain('>KP</a>')
+        ->and($orders)->not->toContain('>KP</a>')
         ->and($orders)->toContain('oi-cancel')
         ->and($orders)->not->toContain('oi-pill')
         // backend flow on existing kitchen_status, no kitchen screen
@@ -187,4 +186,26 @@ it('maps existing kitchen status to counter status', function () {
         ->and((new \App\Models\Order(['kitchen_status' => 'ready']))->counterStatus())->toBe('ready')
         ->and((new \App\Models\Order(['kitchen_status' => 'served']))->counterStatus())->toBe('ready')
         ->and((new \App\Models\Order(['kitchen_status' => 'closed']))->counterStatus())->toBe('closed');
+});
+
+
+it('orders print is one page with single KP button no new tab', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+    $kp = file_get_contents(resource_path('views/orders/kitchen_print.blade.php'));
+    $receipt = file_get_contents(resource_path('views/orders/print.blade.php'));
+
+    // duplicate mini KP removed, only KP Print next button, no new tab anywhere
+    expect($orders)->not->toContain('>KP</a>')
+        ->and($orders)->toContain('>KP Print</button>')
+        ->and($orders)->not->toContain('target="_blank"')
+        ->and($orders)->toContain('>Receipt</a>')
+        // direct print dialog same page, after print/cancel back to Orders
+        ->and($kp)->toContain('window.onafterprint')
+        ->and($kp)->toContain("route('orders.index')")
+        ->and($kp)->not->toContain('window.opener')
+        ->and($kp)->not->toContain('window.close')
+        ->and($receipt)->toContain('window.onafterprint')
+        ->and($receipt)->toContain("route('orders.index')")
+        ->and($receipt)->not->toContain('window.opener')
+        ->and($receipt)->not->toContain('window.close');
 });
