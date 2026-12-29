@@ -77,7 +77,6 @@ it('orders index is Design 2 with small search S.No and KP button', function () 
     $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
 
     expect($orders)->toContain("@section('pos_full_width', '1')") // no sidebar
-        ->and($orders)->toContain('oi-pill') // top pill navigation
         ->and($orders)->toContain('Today Orders')
         ->and($orders)->toContain('max-width:280px') // small search option
         ->and($orders)->toContain('<th>S.No</th>')
@@ -106,4 +105,22 @@ it('orders index has Cancel to dashboard, filters in one box, no grand/showing f
         ->and($orders)->not->toContain('oi-showing')
         ->and($orders)->not->toContain('Showing {{')
         ->and($orders)->toContain('oi-pagination');
+});
+
+
+it('orders index has no header texts or top pill navigation', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+
+    expect($orders)->not->toContain('DARK SLATE YELLOW')
+        ->and($orders)->not->toContain('oi-brand')
+        ->and($orders)->not->toContain('oi-pill')
+        ->and($orders)->not->toContain('oiNav')
+        ->and($orders)->not->toContain("'POS Sale'")
+        // kept: title, Cancel/Add Order, filters box, S.No, KP
+        ->and($orders)->toContain('Orders List')
+        ->and($orders)->toContain('oi-cancel')
+        ->and($orders)->toContain('+ Add Order')
+        ->and($orders)->toContain('oi-box')
+        ->and($orders)->toContain('<th>S.No</th>')
+        ->and($orders)->toContain('>KP</a>');
 });

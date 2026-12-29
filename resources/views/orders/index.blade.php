@@ -11,32 +11,8 @@
         'grand_total' => $orders->sum('total_amount'),
     ];
     $oiUser = auth()->user();
-    $oiNav = [
-        ['Dashboard', 'dashboard', null],
-        ['POS Sale', 'orders.create', 'orders.create'],
-        ['Orders', 'orders.index', 'orders.view'],
-        ['Tables', 'tables.index', 'tables.view|orders.view'],
-        ['Waiters', 'waiters.index', 'orders.view'],
-        ['Products', 'products.index', 'products.view'],
-        ['Stock', 'stocks.index', 'stocks.view'],
-        ['Customers', 'customers.index', 'customers.view'],
-    ];
 @endphp
 <div class="oi-page">
-    <div class="oi-top">
-        <div class="oi-brand">
-            <div class="oi-brand-name">{{ \App\Models\CafeSetting::brandName() }}</div>
-            <div class="oi-brand-sub">ORDERS &bull; DARK SLATE YELLOW</div>
-        </div>
-        <nav class="oi-pills" aria-label="Orders navigation">
-            @foreach($oiNav as [$label, $routeName, $permission])
-                @if(Route::has($routeName) && (!$permission || ($oiUser && $oiUser->hasPermission($permission))))
-                    <a href="{{ route($routeName) }}" class="oi-pill {{ $routeName === 'orders.index' ? 'oi-pill-active' : '' }}">{{ $label }}</a>
-                @endif
-            @endforeach
-        </nav>
-    </div>
-
     <div class="oi-title-row">
         <h2 class="oi-title">Orders List</h2>
         <div class="oi-title-actions">
@@ -188,14 +164,7 @@
 <style>
 .oi-page{box-sizing:border-box;min-height:100dvh;background:#0f172a;color:#e2e8f0;padding:18px 22px 22px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .oi-page *{box-sizing:border-box}
-.oi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.oi-brand-name{font-size:24px;font-weight:800;color:#fff;line-height:1.1}
-.oi-brand-sub{font-size:10px;font-weight:800;letter-spacing:.08em;color:#facc15;margin-top:3px}
-.oi-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.oi-pill{display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:12px;font-weight:700;text-decoration:none}
-.oi-pill:hover{border-color:#facc15;color:#fff}
-.oi-pill-active{background:#facc15;border-color:#facc15;color:#0f172a}
-.oi-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 16px}
+.oi-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px}
 .oi-title{font-size:30px;font-weight:800;color:#fff;margin:0}
 .oi-title-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .oi-cancel{display:inline-flex;align-items:center;padding:11px 28px;border-radius:10px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;text-decoration:none}
@@ -249,6 +218,6 @@
 .oi-pagination .pagination{display:flex;gap:4px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
 .oi-pagination .pagination li a,.oi-pagination .pagination li span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:#020617;border:1px solid #334155;color:#cbd5e1;font-size:11px;font-weight:700;text-decoration:none}
 .oi-pagination .pagination li.active span{background:#facc15;border-color:#facc15;color:#0f172a}
-@media(max-width:900px){.oi-stats{grid-template-columns:repeat(2,1fr)}.oi-search-field{flex-basis:100%;max-width:none}.oi-pills{justify-content:flex-start}}
+@media(max-width:900px){.oi-stats{grid-template-columns:repeat(2,1fr)}.oi-search-field{flex-basis:100%;max-width:none}}
 </style>
 @endsection
