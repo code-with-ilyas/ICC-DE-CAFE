@@ -290,8 +290,10 @@
     <div id="sidebarBackdrop"
          onclick="closeMobileSidebar()"
          class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden lg:hidden"></div>
+    @endif
 
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen" @if($posFullWidth) style="display:block;background:#0f172a" @endif>
+    @if(!$posFullWidth)
 
         <!-- Theme 5 Permission-Based Sidebar -->
         <aside id="adminSidebar"

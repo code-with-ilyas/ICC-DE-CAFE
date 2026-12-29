@@ -3,44 +3,108 @@
 @section('pos_full_width', '1')
 
 @section('content')
-<div class="min-h-screen w-full" style="background:#0f172a">
-    <form action="{{ route('orders.store') }}" method="POST"
-        class="w-full max-w-none p-4 sm:p-6" id="posSaleForm"
-        >
+{{-- Design 1 exact style: self-contained CSS so the page matches the picture
+     even when the Vite/Tailwind build has not been run on Laragon. --}}
+<style>
+.pos1{background:#0f172a;min-height:100vh;width:100%;font-family:inherit;color:#fff}
+.pos1 *{box-sizing:border-box}
+.pos1 .hidden{display:none!important}
+.pos1-form{width:100%;max-width:none;margin:0;padding:22px 26px 34px}
+.pos1-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.pos1-brand{font-size:25px;font-weight:800;letter-spacing:.2px;line-height:1.15;color:#fff}
+.pos1-sub{color:#facc15;font-weight:700;font-size:13px;margin-top:3px}
+.pos1-head-btns{display:flex;gap:10px;align-items:center}
+.pos1-btn-outline{display:inline-block;padding:11px 24px;border:1px solid #eab308;border-radius:10px;color:#fff;font-size:14px;font-weight:700;text-decoration:none;background:transparent}
+.pos1-btn-outline:hover{background:rgba(234,179,8,.12);color:#fff}
+.pos1-btn-yellow{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border:0;border-radius:10px;background:#facc15;color:#0f172a;font-size:14px;font-weight:800;cursor:pointer}
+.pos1-btn-yellow:hover{background:#fde047}
+.pos1-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.pos1-label{display:block;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.pos1-input{width:100%;padding:13px 14px;font-size:14px;font-weight:600;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:10px;outline:none}
+.pos1-input:focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
+.pos1-input::placeholder{color:#64748b;font-weight:500}
+.pos1-select-wrap{position:relative}
+.pos1-select-wrap .pos1-input{padding-right:34px}
+.pos1-chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:11px;pointer-events:none}
+.pos1-dropdown{position:absolute;top:100%;left:0;width:100%;background:#0f172a;border:1px solid rgba(234,179,8,.65);border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.55);margin-top:5px;z-index:60;max-height:264px;overflow-y:auto}
+.pos1-option{display:block;width:100%;text-align:left;padding:10px 16px;font-size:14px;color:#fff;background:transparent;border:0;cursor:pointer}
+.pos1-option:hover{background:rgba(234,179,8,.18)}
+.pos1-option .muted{color:#94a3b8}
+.pos1-main{display:grid;grid-template-columns:7fr 3fr;gap:16px;align-items:start}
+.pos1-card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;min-height:560px}
+.pos1-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pos1-card-title{font-size:13px;font-weight:800;letter-spacing:.06em;color:#e2e8f0;text-transform:uppercase}
+.pos1-count{font-size:12px;font-weight:700;color:#94a3b8}
+.pos1-search-wrap{position:relative;margin-bottom:16px}
+.pos1-search{width:100%;padding:14px 40px 14px 16px;font-size:14px;font-weight:600;background:#0f172a;border:2px solid #facc15;color:#fff;border-radius:12px;outline:none}
+.pos1-search::placeholder{color:#64748b;font-weight:500}
+.pos1-search-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#facc15;font-size:12px;pointer-events:none}
+.pos1-results{position:absolute;top:100%;left:0;width:100%;background:#0f172a;border:1px solid #eab308;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.55);margin-top:5px;z-index:60;max-height:300px;overflow-y:auto;padding:6px}
+.pos1-results-head{color:#facc15;font-size:12px;font-weight:700;padding:6px 10px}
+.pos1-result{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:9px;cursor:pointer;color:#fff;font-size:14px}
+.pos1-result:hover{background:rgba(234,179,8,.16)}
+.pos1-result .rname{font-weight:700}
+.pos1-result .rprice{color:#facc15;font-weight:800;white-space:nowrap}
+.pos1-result .rplus{color:#facc15;font-weight:800}
+.pos1-cart-head,.pos1-row{display:grid;grid-template-columns:1fr 112px 92px 112px 38px;gap:14px;align-items:center}
+.pos1-cart-head{padding:2px 2px 8px;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.pos1-row{padding:9px 2px}
+.pos1-item-name{width:100%;padding:6px 2px;font-size:15px;font-weight:700;background:transparent;border:0;color:#fff;outline:none}
+.pos1-item-name::placeholder{color:#64748b;font-weight:500}
+.pos1-qty{display:flex;align-items:center;background:#0f172a;border:1px solid #334155;border-radius:9px;overflow:hidden}
+.pos1-qty button{padding:8px 11px;background:transparent;border:0;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.pos1-qty button:hover{color:#facc15}
+.pos1-qty input{width:100%;min-width:0;padding:8px 2px;text-align:center;font-size:14px;font-weight:700;background:transparent;border:0;color:#fff;outline:none;-moz-appearance:textfield;appearance:textfield}
+.pos1-qty input::-webkit-inner-spin-button,.pos1-qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pos1-price{width:100%;padding:6px 2px;font-size:14px;background:transparent;border:0;color:#e2e8f0;outline:none}
+.pos1-subtotal{width:100%;padding:6px 2px;font-size:15px;font-weight:800;background:transparent;border:0;color:#facc15;outline:none}
+.pos1-del{padding:8px;background:transparent;border:0;color:#ef4444;font-size:16px;cursor:pointer;text-align:center}
+.pos1-del:hover{color:#f87171}
+.pos1-pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.pos1-pay-btn{padding:11px 6px;border-radius:9px;font-size:12.5px;font-weight:800;border:1px solid #334155;background:#0f172a;color:#fff;cursor:pointer}
+.pos1-pay-btn:hover{border-color:#facc15}
+.pos1-pay-btn.active{background:#facc15;color:#0f172a;border-color:#facc15}
+.pos1-cash{margin-top:64px}
+.pos1-cash-input{width:100%;padding:13px 14px;font-size:16px;font-weight:700;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:11px;outline:none}
+.pos1-cash-input:focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
+.pos1-quick{display:flex;gap:7px;margin-top:9px}
+.pos1-quick button{flex:1;padding:9px 4px;border-radius:9px;background:#0f172a;border:1px solid #334155;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.pos1-quick button:hover{border-color:#facc15}
+.pos1-line{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:13px;color:#94a3b8}
+.pos1-change{font-size:16px;font-weight:800;color:#34d399}
+.pos1-sub-line{display:flex;justify-content:space-between;margin-top:9px;font-size:13px;color:#cbd5e1}
+.pos1-grand{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;background:#facc15;border-radius:12px;padding:15px 18px;margin-top:12px}
+.pos1-grand .glabel{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#0f172a}
+.pos1-grand .gamount{font-size:25px;font-weight:800;color:#0f172a;white-space:nowrap}
+.pos1-waiter-hint{font-size:11px;color:#fcd34d;text-decoration:none}
+@media(max-width:1100px){.pos1-fields{grid-template-columns:repeat(2,1fr)}.pos1-main{grid-template-columns:1fr}.pos1-card{min-height:0}.pos1-cash{margin-top:22px}}
+@media(max-width:640px){.pos1-form{padding:16px 14px 28px}.pos1-fields{grid-template-columns:1fr}.pos1-cart-head{display:none}.pos1-row{grid-template-columns:1fr 104px 38px}.pos1-price-cell,.pos1-sub-cell{display:none}}
+</style>
+<div class="pos1">
+    <form action="{{ route('orders.store') }}" method="POST" class="pos1-form" id="posSaleForm">
         @csrf
-
-        {{-- Prevent duplicate order submission --}}
         <input type="hidden" name="order_token" value="{{ session()->getId() }}-{{ \Illuminate\Support\Str::uuid() }}">
 
-        {{-- Header: Design 1 revised picture, no sidebar/bar on POS --}}
-        <div class="flex flex-wrap justify-between items-start gap-3 pb-4 mb-4">
+        <div class="pos1-head">
             <div>
-                <h1 class="text-white font-extrabold text-2xl tracking-wide">{{ \App\Models\CafeSetting::brandName() }}</h1>
-                <p class="text-yellow-400 font-bold text-sm mt-0.5">POS Sale</p>
+                <div class="pos1-brand">{{ \App\Models\CafeSetting::brandName() }}</div>
+                <div class="pos1-sub">POS Sale</div>
             </div>
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('orders.index') }}"
-                    class="px-5 py-2.5 text-sm font-bold text-white border border-yellow-500 rounded-xl hover:bg-yellow-500/10 transition">
-                    Show Orders
-                </a>
-                <button type="submit" id="create-order-btn"
-                    class="px-6 py-2.5 text-sm font-extrabold text-slate-900 bg-yellow-400 rounded-xl hover:bg-yellow-300 transition flex items-center gap-2 shadow-md">
+            <div class="pos1-head-btns">
+                <a href="{{ route('orders.index') }}" class="pos1-btn-outline">Show Orders</a>
+                <button type="submit" id="create-order-btn" class="pos1-btn-yellow">
                     <i class="fas fa-save"></i>
                     <span id="create-order-text">Create Order</span>
                 </button>
             </div>
         </div>
 
-        {{-- Customer, Table, Waiter & Order Type: one line like picture --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+        <div class="pos1-fields">
             <div>
-                <label for="customer_name" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Customer Name *
-                </label>
-
+                <label for="customer_name" class="pos1-label">Customer Name *</label>
                 <input type="text" id="customer_name" name="customer_name" list="crmCustomerSuggestions" required
                     value="{{ old('customer_name', !empty($preselectedTable) ? 'Table ' . $preselectedTable : 'Walk-in Guest') }}"
-                    class="w-full px-3.5 py-3 text-sm font-semibold bg-slate-800 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    class="pos1-input">
                 <datalist id="crmCustomerSuggestions">
                     @foreach($crmCustomers ?? [] as $cc)
                         <option value="{{ $cc->name }}">{{ $cc->name }}{{ $cc->phone ? ' (' . $cc->phone . ')' : '' }}</option>
@@ -49,237 +113,174 @@
             </div>
 
             <div>
-                <label for="table_number" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Table Number
-                </label>
-                <div class="relative searchable-select" data-searchable-select>
+                <label for="table_search" class="pos1-label">Table Number</label>
+                <div class="pos1-select-wrap searchable-select" data-searchable-select>
                     <input type="hidden" id="table_number" name="table_number" value="{{ old('table_number', $preselectedTable ?? '') }}">
                     <input type="text" id="table_search" autocomplete="off" placeholder="Select Table"
                         value="{{ old('table_number', $preselectedTable ?? '') }}"
-                        class="searchable-select-input w-full px-3.5 py-3 pr-9 text-sm font-semibold bg-slate-800 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400">
-                    <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
-                    <div class="searchable-select-results absolute top-full left-0 w-full bg-slate-900 border border-yellow-500/60 rounded-xl shadow-2xl mt-1 z-50 max-h-64 overflow-y-auto hidden">
-                        <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-slate-300 hover:bg-yellow-500/20" data-value="" data-label="" data-search="">No Table</button>
+                        class="searchable-select-input pos1-input">
+                    <i class="fas fa-chevron-down pos1-chev"></i>
+                    <div class="searchable-select-results pos1-dropdown hidden">
+                        <button type="button" class="searchable-select-option pos1-option" data-value="" data-label="" data-search="">No Table</button>
                         @foreach($tables ?? [] as $tbl)
-                            <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-white hover:bg-yellow-500/20" data-value="{{ $tbl->code }}" data-label="{{ $tbl->code }}" data-search="{{ strtolower($tbl->code . ' ' . $tbl->name . ' ' . $tbl->section) }}">{{ $tbl->code }} <span class="text-slate-400">— {{ $tbl->name }}{{ $tbl->section ? ' (' . $tbl->section . ')' : '' }}</span></button>
+                            <button type="button" class="searchable-select-option pos1-option" data-value="{{ $tbl->code }}" data-label="{{ $tbl->code }}" data-search="{{ strtolower($tbl->code . ' ' . $tbl->name . ' ' . $tbl->section) }}">{{ $tbl->code }} <span class="muted">— {{ $tbl->name }}{{ $tbl->section ? ' (' . $tbl->section . ')' : '' }}</span></button>
                         @endforeach
                     </div>
                 </div>
             </div>
 
             <div>
-                <label for="waiter_search" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Waiter
-                </label>
-
-                <div class="relative searchable-select" data-searchable-select>
+                <label for="waiter_search" class="pos1-label">Waiter</label>
+                <div class="pos1-select-wrap searchable-select" data-searchable-select>
                     <input type="hidden" id="waiter_name" name="waiter_name" value="{{ old('waiter_name', '') }}">
                     <input type="text" id="waiter_search" autocomplete="off" placeholder="Select Waiter"
                         value="{{ old('waiter_name', '') }}"
-                        class="searchable-select-input w-full px-3.5 py-3 pr-9 text-sm font-semibold bg-slate-800 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400">
-                    <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
-                    <div class="searchable-select-results absolute top-full left-0 w-full bg-slate-900 border border-yellow-500/60 rounded-xl shadow-2xl mt-1 z-50 max-h-64 overflow-y-auto hidden">
-                        <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-slate-300 hover:bg-yellow-500/20" data-value="" data-label="" data-search="">Select Waiter</button>
+                        class="searchable-select-input pos1-input">
+                    <i class="fas fa-chevron-down pos1-chev"></i>
+                    <div class="searchable-select-results pos1-dropdown hidden">
+                        <button type="button" class="searchable-select-option pos1-option" data-value="" data-label="" data-search="">Select Waiter</button>
                         @foreach($waiters ?? [] as $waiter)
-                            <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-white hover:bg-yellow-500/20" data-value="{{ $waiter->name }}" data-label="{{ $waiter->name }}" data-search="{{ strtolower($waiter->name) }}">{{ $waiter->name }}</button>
+                            <button type="button" class="searchable-select-option pos1-option" data-value="{{ $waiter->name }}" data-label="{{ $waiter->name }}" data-search="{{ strtolower($waiter->name) }}">{{ $waiter->name }}</button>
                         @endforeach
                     </div>
                 </div>
                 @if(($waiters ?? collect())->isEmpty())
-                    <a href="{{ route('waiters.index') }}" class="text-[11px] text-amber-300 hover:underline">Pehle Waiters page se waiter add karen</a>
+                    <a href="{{ route('waiters.index') }}" class="pos1-waiter-hint">Pehle Waiters page se waiter add karen</a>
                 @endif
             </div>
 
             <div>
-                <label for="order_type_search" class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Order Type
-                </label>
-                <div class="relative searchable-select" data-searchable-select>
+                <label for="order_type_search" class="pos1-label">Order Type</label>
+                <div class="pos1-select-wrap searchable-select" data-searchable-select>
                     <input type="hidden" id="order_type" name="order_type" value="{{ old('order_type', 'dine_in') }}">
                     <input type="text" id="order_type_search" autocomplete="off" placeholder="Select Order Type"
                         value="{{ ['dine_in' => 'Dine In', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery'][old('order_type', 'dine_in')] ?? 'Dine In' }}"
-                        class="searchable-select-input w-full px-3.5 py-3 pr-9 text-sm font-semibold bg-slate-800 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400">
-                    <i class="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
-                    <div class="searchable-select-results absolute top-full left-0 w-full bg-slate-900 border border-yellow-500/60 rounded-xl shadow-2xl mt-1 z-50 max-h-64 overflow-y-auto hidden">
-                        <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-white hover:bg-yellow-500/20" data-value="dine_in" data-label="Dine In" data-search="dine in dining">Dine In</button>
-                        <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-white hover:bg-yellow-500/20" data-value="takeaway" data-label="Takeaway" data-search="takeaway take away">Takeaway</button>
-                        <button type="button" class="searchable-select-option block w-full text-left px-4 py-2.5 text-sm text-white hover:bg-yellow-500/20" data-value="delivery" data-label="Delivery" data-search="delivery">Delivery</button>
+                        class="searchable-select-input pos1-input">
+                    <i class="fas fa-chevron-down pos1-chev"></i>
+                    <div class="searchable-select-results pos1-dropdown hidden">
+                        <button type="button" class="searchable-select-option pos1-option" data-value="dine_in" data-label="Dine In" data-search="dine in dining">Dine In</button>
+                        <button type="button" class="searchable-select-option pos1-option" data-value="takeaway" data-label="Takeaway" data-search="takeaway take away">Takeaway</button>
+                        <button type="button" class="searchable-select-option pos1-option" data-value="delivery" data-label="Delivery" data-search="delivery">Delivery</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-10 gap-4 items-start">
-            <div class="lg:col-span-7 min-w-0">
-        {{-- Order Items Section --}}
-        <div class="border border-slate-700 rounded-2xl p-4 bg-slate-800/80 min-h-[520px]">
-            <div class="flex justify-between items-center mb-3">
-                <h6 class="text-slate-300 font-semibold text-sm flex items-center gap-2">
-                    <i class="fas fa-shopping-cart text-yellow-500"></i>
-                    ORDER ITEMS
-                </h6>
-                <span id="posItemsCount" class="text-xs font-bold text-slate-400">0 items</span>
-            </div>
+        <div class="pos1-main">
+            <div class="pos1-card">
+                <div class="pos1-card-head">
+                    <span class="pos1-card-title">Order Items</span>
+                    <span id="posItemsCount" class="pos1-count">0 items</span>
+                </div>
 
-            <hr class="border-slate-700 mb-4">
-            <div class="relative mb-4">
-                
-                <div class="relative">
-                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-yellow-500"></i>
+                <div class="pos1-search-wrap">
                     <input type="text" id="posProductSearch" autocomplete="off" placeholder="Search product by name..."
-                        class="w-full pl-10 pr-4 py-3.5 text-sm font-semibold bg-slate-900 border-2 border-yellow-400 text-white rounded-xl focus:outline-none">
+                        class="pos1-search">
+                    <i class="fas fa-chevron-down pos1-search-chev"></i>
+                    <div id="posProductResults" class="pos1-results hidden"></div>
                 </div>
-                <div id="posProductResults" class="absolute top-full left-0 w-full bg-slate-900 border border-slate-600 rounded-xl shadow-2xl mt-1 z-50 max-h-72 overflow-y-auto hidden"></div>
-            </div>
 
-            <div class="hidden md:grid grid-cols-12 gap-3 px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <div class="col-span-5">Product</div><div class="col-span-2">Qty</div><div class="col-span-2">Price</div><div class="col-span-2">Subtotal</div><div class="col-span-1 text-center">Delete</div>
-            </div>
+                <div class="pos1-cart-head">
+                    <div>Item</div><div>Qty</div><div>Price</div><div>Subtotal</div><div></div>
+                </div>
 
-            <div id="order-items-container" class="space-y-3">
-
-                {{-- Item Row Template --}}
-                <div class="order-item grid grid-cols-12 gap-3 items-center">
-
-                    <div class="col-span-5 relative">
-                        <input type="text"
-                            class="product-search w-full px-1 py-2 text-sm font-bold bg-transparent border-0 text-white focus:outline-none"
-                            placeholder="Search product by name..."
-                            autocomplete="off">
-
-                        <select class="product-select hidden w-full mt-1"
-                            name="items[0][product_id]" required>
-                            <option value="">Select Product</option>
-
-                            @foreach($products as $product)
-                                <option value="{{ $product->product_id }}"
-                                    data-price="{{ $product->price }}">
-                                    {{ $product->name }} - Rs {{ number_format($product->price, 2) }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <div class="product-search-results absolute top-full left-0 w-full bg-slate-700 border border-slate-600 rounded-lg shadow-lg mt-1 z-50 max-h-48 overflow-y-auto hidden"></div>
-
-                        <input type="hidden"
-                            name="items[0][product_name]"
-                            class="product-name">
-
-                        <input type="hidden"
-                            name="items[0][price]"
-                            class="product-price">
-                    </div>
-
-                    <div class="col-span-2">
-                        <div class="flex items-center bg-slate-900 border border-slate-600 rounded-lg overflow-hidden">
-                        <button type="button" class="qty-minus px-2.5 py-2 text-white font-extrabold hover:text-yellow-400">−</button>
-                        <input type="number"
-                            class="quantity w-full min-w-0 px-1 py-2 text-center text-sm font-bold bg-transparent border-0 text-white focus:outline-none"
-                            name="items[0][quantity]"
-                            min="1"
-                            value="1"
-                            required>
-                        <button type="button" class="qty-plus px-2.5 py-2 text-white font-extrabold hover:text-yellow-400">+</button>
+                <div id="order-items-container">
+                    <div class="order-item pos1-row">
+                        <div style="position:relative;min-width:0">
+                            <input type="text" class="product-search pos1-item-name"
+                                placeholder="Search product by name..." autocomplete="off">
+                            <select class="product-select hidden" name="items[0][product_id]" required>
+                                <option value="">Select Product</option>
+                                @foreach($products as $product)
+                                    <option value="{{ $product->product_id }}" data-price="{{ $product->price }}">
+                                        {{ $product->name }} - Rs {{ number_format($product->price, 2) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="product-search-results pos1-dropdown hidden"></div>
+                            <input type="hidden" name="items[0][product_name]" class="product-name">
+                            <input type="hidden" name="items[0][price]" class="product-price">
+                        </div>
+                        <div class="pos1-qty">
+                            <button type="button" class="qty-minus">−</button>
+                            <input type="number" class="quantity" name="items[0][quantity]" min="1" value="1" required>
+                            <button type="button" class="qty-plus">+</button>
+                        </div>
+                        <div class="pos1-price-cell">
+                            <input type="text" class="price pos1-price" readonly placeholder="Price">
+                        </div>
+                        <div class="pos1-sub-cell">
+                            <input type="text" class="subtotal pos1-subtotal" name="items[0][subtotal]" readonly value="0.00">
+                        </div>
+                        <div>
+                            <button type="button" class="remove-item pos1-del" title="Remove Item">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="col-span-2">
-                        <input type="text"
-                            class="price w-full px-1 py-2 text-sm bg-transparent border-0 text-slate-200"
-                            readonly
-                            placeholder="Price">
-                    </div>
-
-                    <div class="col-span-2">
-                        <input type="text"
-                            class="subtotal w-full px-1 py-2 text-sm bg-transparent border-0 text-yellow-400 font-extrabold"
-                            name="items[0][subtotal]"
-                            readonly
-                            value="0.00">
-                    </div>
-
-                    <div class="col-span-1 flex justify-center">
-                        <button type="button"
-                            class="remove-item px-2 py-2 text-base bg-transparent text-red-500 hover:text-red-400 transition"
-                            title="Remove Item">
-                            <i class="fas fa-trash"></i>
+            <div class="pos1-card">
+                <div class="pos1-card-head">
+                    <span class="pos1-card-title">Payment</span>
+                </div>
+                <input type="hidden" name="payment_method" id="payment_method_input" value="cash">
+                <div class="pos1-pay-grid" id="paymentMethodButtons">
+                    @foreach([
+                        'cash' => 'Cash',
+                        'card' => 'Card',
+                        'easypaisa' => 'EasyPaisa',
+                        'jazzcash' => 'JazzCash',
+                        'split' => 'Split',
+                        'credit' => 'Credit',
+                    ] as $mKey => $mLabel)
+                        <button type="button" data-method="{{ $mKey }}"
+                                onclick="selectPaymentMethod('{{ $mKey }}')"
+                                class="pay-method-btn pos1-pay-btn {{ $mKey === 'cash' ? 'active' : '' }}">
+                            {{ $mLabel }}
                         </button>
-                    </div>
-
+                    @endforeach
                 </div>
 
-            </div>
-
-            </div></div>
-            <div class="lg:col-span-3 min-w-0">
-            {{-- Payment Method, Charges & Cash Change Calculator --}}
-            <div class="border border-slate-700 rounded-2xl p-4 bg-slate-800/80 lg:sticky lg:top-4 min-h-[520px]">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs uppercase tracking-wider font-extrabold text-white mb-2">Payment</label>
-                        <input type="hidden" name="payment_method" id="payment_method_input" value="cash">
-                        <div class="grid grid-cols-3 gap-1.5" id="paymentMethodButtons">
-                            @foreach([
-                                'cash' => ['Cash', 'fa-money-bill-wave'],
-                                'card' => ['Card', 'fa-credit-card'],
-                                'easypaisa' => ['EasyPaisa', 'fa-mobile-screen'],
-                                'jazzcash' => ['JazzCash', 'fa-mobile-screen-button'],
-                                'split' => ['Split', 'fa-divide'],
-                                'credit' => ['Credit', 'fa-clock'],
-                            ] as $mKey => $mMeta)
-                                <button type="button"
-                                        data-method="{{ $mKey }}"
-                                        onclick="selectPaymentMethod('{{ $mKey }}')"
-                                        class="pay-method-btn px-2 py-2.5 rounded-lg text-xs font-extrabold border transition {{ $mKey === 'cash' ? 'bg-yellow-400 text-slate-900 border-yellow-400' : 'bg-slate-900 text-white border-slate-600 hover:border-yellow-400' }}">
-                                    {{ $mMeta[0] }}
-                                </button>
-                            @endforeach
-                        </div>
+                <div id="cashCalculatorRow" class="pos1-cash">
+                    <label for="cash_received" class="pos1-label">Cash Received ({{ $currency ?? 'Rs' }})</label>
+                    <input type="number" step="0.01" min="0" id="cash_received" name="cash_received"
+                           placeholder="Exact amount" class="pos1-cash-input">
+                    <div class="pos1-quick">
+                        <button type="button" onclick="setQuickCash('exact')">Exact</button>
+                        <button type="button" onclick="setQuickCash(500)">500</button>
+                        <button type="button" onclick="setQuickCash(1000)">1000</button>
+                        <button type="button" onclick="setQuickCash(5000)">5000</button>
                     </div>
-
-                    <div id="cashCalculatorRow" class="flex flex-wrap items-center gap-3 pt-16">
-                        <div class="w-full">
-                            <label for="cash_received" class="block text-[11px] text-slate-400 mb-1">Cash Received ({{ $currency ?? 'Rs' }})</label>
-                            <input type="number" step="0.01" min="0" id="cash_received" name="cash_received"
-                                   placeholder="Exact amount"
-                                   class="w-full px-3.5 py-3 text-base font-bold bg-slate-900 border border-slate-600 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400">
-                        </div>
-                        <div class="w-full flex gap-1.5">
-                            <button type="button" onclick="setQuickCash('exact')" class="flex-1 px-2 py-2 rounded-lg bg-slate-900 border border-slate-600 hover:border-yellow-400 text-xs font-bold text-white">Exact</button>
-                            <button type="button" onclick="setQuickCash(500)" class="flex-1 px-2 py-2 rounded-lg bg-slate-900 border border-slate-600 hover:border-yellow-400 text-xs font-bold text-white">500</button>
-                            <button type="button" onclick="setQuickCash(1000)" class="flex-1 px-2 py-2 rounded-lg bg-slate-900 border border-slate-600 hover:border-yellow-400 text-xs font-bold text-white">1000</button>
-                            <button type="button" onclick="setQuickCash(5000)" class="flex-1 px-2 py-2 rounded-lg bg-slate-900 border border-slate-600 hover:border-yellow-400 text-xs font-bold text-white">5000</button>
-                        </div>
-                        <div class="w-full flex justify-between items-center pt-1">
-                            <span class="text-xs text-slate-400">Change Return</span>
-                            <span id="change-return-display" class="text-base font-extrabold text-emerald-400">{{ $currency ?? 'Rs' }} 0.00</span>
-                        </div>
+                    <div class="pos1-line">
+                        <span>Change Return</span>
+                        <span id="change-return-display" class="pos1-change">{{ $currency ?? 'Rs' }} 0.00</span>
                     </div>
                 </div>
 
-                <div class="mt-5 flex flex-col items-end space-y-2">
-                    <div class="text-sm text-slate-300 space-y-1 w-full">
-                            <div class="flex justify-between"><span>Items Subtotal:</span><span id="items-subtotal-display">{{ $currency ?? 'Rs' }} 0.00</span></div>
-                            @if(($taxRate ?? 0) > 0)
-                                <div class="flex justify-between text-amber-300"><span>Tax ({{ $taxRate }}%):</span><span id="tax-amount-display">{{ $currency ?? 'Rs' }} 0.00</span></div>
-                            @endif
-                            @if(($serviceRate ?? 0) > 0)
-                                <div class="flex justify-between text-amber-300"><span>Service ({{ $serviceRate }}%):</span><span id="service-amount-display">{{ $currency ?? 'Rs' }} 0.00</span></div>
-                            @endif
-                        </div>
-                    <div class="bg-yellow-400 rounded-xl px-5 py-3 shadow-lg flex justify-between items-center gap-6 w-full max-w-xs">
-                        <span class="font-extrabold text-slate-900 text-xs uppercase tracking-wide">
-                            Grand Total
-                        </span>
-                        <span id="total-amount" class="font-extrabold text-slate-900 text-2xl">
-                            {{ $currency ?? 'Rs' }} 0.00
-                        </span>
-                    </div>
+                <div class="pos1-sub-line">
+                    <span>Items Subtotal:</span>
+                    <span id="items-subtotal-display">{{ $currency ?? 'Rs' }} 0.00</span>
                 </div>
-            </div>
+                @if(($taxRate ?? 0) > 0)
+                    <div class="pos1-sub-line">
+                        <span>Tax ({{ $taxRate }}%):</span>
+                        <span id="tax-amount-display">{{ $currency ?? 'Rs' }} 0.00</span>
+                    </div>
+                @endif
+                @if(($serviceRate ?? 0) > 0)
+                    <div class="pos1-sub-line">
+                        <span>Service ({{ $serviceRate }}%):</span>
+                        <span id="service-amount-display">{{ $currency ?? 'Rs' }} 0.00</span>
+                    </div>
+                @endif
+                <div class="pos1-grand">
+                    <span class="glabel">Grand Total</span>
+                    <span id="total-amount" class="gamount">{{ $currency ?? 'Rs' }} 0.00</span>
+                </div>
             </div>
         </div>
-
     </form>
 </div>
 
@@ -408,8 +409,7 @@
 
                 const div = document.createElement('div');
 
-                div.className =
-                    'p-2 hover:bg-yellow-500/20 cursor-pointer text-white text-sm border-b border-slate-600 last:border-0 transition';
+                div.className = 'pos1-option'; div.style.cursor='pointer';
 
                 div.textContent = option.textContent;
 
@@ -534,14 +534,11 @@
             document.getElementById('payment_method_input').value = method;
             document.querySelectorAll('.pay-method-btn').forEach(btn => {
                 const active = btn.getAttribute('data-method') === method;
-                btn.className = 'pay-method-btn px-2 py-2.5 rounded-lg text-xs font-extrabold border transition ' +
-                    (active
-                        ? 'bg-yellow-400 text-slate-900 border-yellow-400'
-                        : 'bg-slate-900 text-white border-slate-600 hover:border-yellow-400');
+                btn.className = 'pay-method-btn pos1-pay-btn' + (active ? ' active' : '');
             });
             const calcRow = document.getElementById('cashCalculatorRow');
             if (calcRow) {
-                calcRow.style.display = (method === 'cash' || method === 'split') ? 'flex' : 'none';
+                calcRow.style.display = (method === 'cash' || method === 'split') ? 'block' : 'none';
             }
         };
 
@@ -572,19 +569,24 @@
             const matches = POS_PRODUCTS.filter(pr => !term || pr.name.toLowerCase().includes(term));
             mainResultsBox.innerHTML = '';
             if (!matches.length) {
-                mainResultsBox.innerHTML = '<div class="p-3 text-sm text-slate-400">No product found</div>';
+                mainResultsBox.innerHTML = '<div class="pos1-results-head">No product found</div>';
             }
+            if (matches.length) { const hd=document.createElement('div'); hd.className='pos1-results-head'; hd.textContent='Select item - click karte hi cart mein add ho jayega'; mainResultsBox.appendChild(hd); }
             matches.forEach(pr => {
                 const div = document.createElement('div');
-                div.className = 'flex justify-between items-center gap-3 px-4 py-2.5 hover:bg-yellow-500/20 cursor-pointer text-white text-sm border-b border-slate-700 last:border-0 transition';
+                div.className = 'pos1-result';
                 const nameSpan = document.createElement('span');
-                nameSpan.className = 'font-semibold';
+                nameSpan.className = 'rname';
                 nameSpan.textContent = pr.name;
                 const priceSpan = document.createElement('span');
-                priceSpan.className = 'font-extrabold text-amber-400 shrink-0';
+                priceSpan.className = 'rprice';
                 priceSpan.textContent = CURRENCY_SYM + ' ' + pr.price.toFixed(2);
+                const plusSpan = document.createElement('span');
+                plusSpan.className = 'rplus';
+                plusSpan.textContent = '+';
                 div.appendChild(nameSpan);
                 div.appendChild(priceSpan);
+                div.appendChild(plusSpan);
                 div.addEventListener('click', () => {
                     addProductToCart(pr.id, pr.name, pr.price);
                     mainSearchInput.value = '';
@@ -702,7 +704,7 @@
                 return;
             }
             if (e.target.id === 'posProductSearch') {
-                const first = mainResultsBox.querySelector('div.cursor-pointer');
+                const first = mainResultsBox.querySelector('.pos1-result');
                 if (first) { first.click(); }
                 return;
             }
@@ -719,37 +721,4 @@
     });
 </script>
 
-<style>
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: #1e293b;
-        border-radius: 10px;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #eab308;
-        border-radius: 10px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #ca8a04;
-    }
-
-    /* Number input spinner styling */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-        opacity: 0.5;
-    }
-
-    /* Placeholder color */
-    ::placeholder {
-        color: #64748b;
-        opacity: 1;
-    }
-</style>
 @endsection
