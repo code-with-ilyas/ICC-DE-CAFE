@@ -39,11 +39,6 @@
                         <a class="dropdown-item" href="{{ route('profile.edit') }}">
                             👤 My Profile
                         </a>
-                        @if(Auth::user()->is_admin ?? false)
-                            <a class="dropdown-item" href="{{ route('cafe.admin.dashboard') }}">
-                                ☕ Cafe Admin
-                            </a>
-                        @endif
                         <div class="dropdown-divider"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
