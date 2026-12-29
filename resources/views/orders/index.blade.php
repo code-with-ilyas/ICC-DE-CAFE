@@ -39,11 +39,17 @@
 
     <div class="oi-title-row">
         <h2 class="oi-title">Orders List</h2>
-        @if(Route::has('orders.create') && $oiUser && $oiUser->hasPermission('orders.create'))
-            <a href="{{ route('orders.create') }}" class="oi-add">+ Add Order</a>
-        @endif
+        <div class="oi-title-actions">
+            @if(Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}" class="oi-cancel">Cancel</a>
+            @endif
+            @if(Route::has('orders.create') && $oiUser && $oiUser->hasPermission('orders.create'))
+                <a href="{{ route('orders.create') }}" class="oi-add">+ Add Order</a>
+            @endif
+        </div>
     </div>
 
+    <div class="oi-box">
     <div class="oi-stats">
         <div class="oi-stat"><span>Today Orders</span><strong>{{ number_format($oiStats['today_orders'] ?? 0) }}</strong></div>
         <div class="oi-stat"><span>Unprinted</span><strong>{{ number_format($oiStats['unprinted'] ?? 0) }}</strong></div>
@@ -77,6 +83,7 @@
         </div>
         <a href="{{ route('orders.index') }}" class="oi-reset">Reset</a>
     </form>
+    </div>
 
     @if(session('success'))
         <div class="oi-alert oi-alert-ok">{{ session('success') }}</div>
@@ -149,15 +156,11 @@
         </div>
     </div>
 
-    <div class="oi-footer">
-        <div class="oi-grand">Grand Total: <strong>Rs {{ number_format($orders->sum('total_amount'), 2) }}</strong></div>
-        <div class="oi-showing">
-            @if($orders->total() > 0)
-                Showing {{ $orders->firstItem() }}-{{ $orders->lastItem() }} of {{ $orders->total() }} orders
-            @endif
+    @if(method_exists($orders, 'hasPages') && $orders->hasPages())
+        <div class="oi-footer">
+            <div class="oi-pagination">{{ $orders->appends(request()->query())->links() }}</div>
         </div>
-        <div class="oi-pagination">{{ $orders->appends(request()->query())->links() }}</div>
-    </div>
+    @endif
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -194,14 +197,18 @@
 .oi-pill-active{background:#facc15;border-color:#facc15;color:#0f172a}
 .oi-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 16px}
 .oi-title{font-size:30px;font-weight:800;color:#fff;margin:0}
+.oi-title-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oi-cancel{display:inline-flex;align-items:center;padding:11px 28px;border-radius:10px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;text-decoration:none}
+.oi-cancel:hover{background:#ef4444}
 .oi-add{display:inline-flex;align-items:center;padding:11px 34px;border-radius:10px;background:#facc15;color:#0f172a;font-size:14px;font-weight:800;text-decoration:none}
 .oi-add:hover{background:#fde047}
-.oi-stats{display:grid;grid-template-columns:repeat(4,minmax(150px,240px));gap:14px;margin-bottom:14px}
-.oi-stat{background:#1e293b;border:1px solid #334155;border-top:4px solid #facc15;border-radius:10px;padding:10px 14px}
+.oi-box{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.oi-stats{display:grid;grid-template-columns:repeat(4,minmax(150px,240px));gap:14px;margin-bottom:12px}
+.oi-stat{background:#0f172a;border:1px solid #334155;border-top:4px solid #facc15;border-radius:10px;padding:10px 14px}
 .oi-stat span{display:block;font-size:11px;font-weight:700;color:#94a3b8}
 .oi-stat strong{display:block;font-size:22px;color:#fff;margin-top:2px}
 .oi-stat strong.oi-yellow{color:#facc15}
-.oi-filters{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.oi-filters{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .oi-field{display:flex;flex-direction:column;gap:5px;flex:0 1 210px}
 .oi-search-field{flex:0 1 280px;max-width:280px}
 .oi-field label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
@@ -238,10 +245,7 @@
 .oi-btn:hover{filter:brightness(1.12)}
 .oi-inline{display:inline}
 .oi-empty{text-align:center;color:#64748b;padding:28px!important}
-.oi-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 16px;margin-top:14px}
-.oi-grand{color:#94a3b8;font-weight:700;font-size:13px}
-.oi-grand strong{color:#facc15;font-size:16px;margin-left:14px}
-.oi-showing{color:#94a3b8;font-size:12px}
+.oi-footer{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px}
 .oi-pagination .pagination{display:flex;gap:4px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
 .oi-pagination .pagination li a,.oi-pagination .pagination li span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:#020617;border:1px solid #334155;color:#cbd5e1;font-size:11px;font-weight:700;text-decoration:none}
 .oi-pagination .pagination li.active span{background:#facc15;border-color:#facc15;color:#0f172a}
