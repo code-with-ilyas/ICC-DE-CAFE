@@ -54,3 +54,15 @@ it('pos is full width picture match with searchable table waiter order type and 
         ->and($layout)->toContain('pos_full_width')
         ->and($layout)->toContain('$posFullWidth');
 });
+
+
+it('pos page is compact with no page scroll and cart internal scroll only', function () {
+    $create = file_get_contents(__DIR__ . '/../../resources/views/orders/create.blade.php');
+
+    expect($create)->toContain('height:100dvh;overflow:hidden')
+        ->and($create)->toContain('height:calc(100dvh - 178px)')
+        ->and($create)->toContain('#order-items-container{overflow-y:auto')
+        ->and($create)->toContain('grid-template-columns:7fr 3fr')
+        ->and($create)->not->toContain('min-height:560px')
+        ->and($create)->not->toContain('margin-top:64px');
+});
