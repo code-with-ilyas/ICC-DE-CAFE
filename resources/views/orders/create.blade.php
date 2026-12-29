@@ -6,21 +6,21 @@
 {{-- Design 1 exact style: self-contained CSS so the page matches the picture
      even when the Vite/Tailwind build has not been run on Laragon. --}}
 <style>
-.pos1{background:#0f172a;min-height:100vh;width:100%;font-family:inherit;color:#fff}
+.pos1{background:#0f172a;height:100dvh;overflow:hidden;width:100%;font-family:inherit;color:#fff}
 .pos1 *{box-sizing:border-box}
 .pos1 .hidden{display:none!important}
-.pos1-form{width:100%;max-width:none;margin:0;padding:22px 26px 34px}
-.pos1-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.pos1-brand{font-size:25px;font-weight:800;letter-spacing:.2px;line-height:1.15;color:#fff}
-.pos1-sub{color:#facc15;font-weight:700;font-size:13px;margin-top:3px}
+.pos1-form{width:100%;max-width:none;margin:0;padding:12px 20px 14px}
+.pos1-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pos1-brand{font-size:21px;font-weight:800;letter-spacing:.2px;line-height:1.15;color:#fff}
+.pos1-sub{color:#facc15;font-weight:700;font-size:12px;margin-top:1px}
 .pos1-head-btns{display:flex;gap:10px;align-items:center}
-.pos1-btn-outline{display:inline-block;padding:11px 24px;border:1px solid #eab308;border-radius:10px;color:#fff;font-size:14px;font-weight:700;text-decoration:none;background:transparent}
+.pos1-btn-outline{display:inline-block;padding:8px 20px;border:1px solid #eab308;border-radius:10px;color:#fff;font-size:14px;font-weight:700;text-decoration:none;background:transparent}
 .pos1-btn-outline:hover{background:rgba(234,179,8,.12);color:#fff}
-.pos1-btn-yellow{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border:0;border-radius:10px;background:#facc15;color:#0f172a;font-size:14px;font-weight:800;cursor:pointer}
+.pos1-btn-yellow{display:inline-flex;align-items:center;gap:8px;padding:8px 22px;border:0;border-radius:10px;background:#facc15;color:#0f172a;font-size:14px;font-weight:800;cursor:pointer}
 .pos1-btn-yellow:hover{background:#fde047}
-.pos1-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
-.pos1-label{display:block;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.pos1-input{width:100%;padding:13px 14px;font-size:14px;font-weight:600;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:10px;outline:none}
+.pos1-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.pos1-label{display:block;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.pos1-input{width:100%;padding:9px 12px;font-size:14px;font-weight:600;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:10px;outline:none}
 .pos1-input:focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
 .pos1-input::placeholder{color:#64748b;font-weight:500}
 .pos1-select-wrap{position:relative}
@@ -30,13 +30,14 @@
 .pos1-option{display:block;width:100%;text-align:left;padding:10px 16px;font-size:14px;color:#fff;background:transparent;border:0;cursor:pointer}
 .pos1-option:hover{background:rgba(234,179,8,.18)}
 .pos1-option .muted{color:#94a3b8}
-.pos1-main{display:grid;grid-template-columns:7fr 3fr;gap:16px;align-items:start}
-.pos1-card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;min-height:560px}
-.pos1-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pos1-main{display:grid;grid-template-columns:7fr 3fr;gap:12px;align-items:stretch}
+.pos1-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;height:calc(100dvh - 178px);min-height:360px;overflow:hidden}
+#order-items-container{overflow-y:auto;max-height:calc(100% - 112px);padding-right:4px;scrollbar-width:thin}
+.pos1-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .pos1-card-title{font-size:13px;font-weight:800;letter-spacing:.06em;color:#e2e8f0;text-transform:uppercase}
 .pos1-count{font-size:12px;font-weight:700;color:#94a3b8}
-.pos1-search-wrap{position:relative;margin-bottom:16px}
-.pos1-search{width:100%;padding:14px 40px 14px 16px;font-size:14px;font-weight:600;background:#0f172a;border:2px solid #facc15;color:#fff;border-radius:12px;outline:none}
+.pos1-search-wrap{position:relative;margin-bottom:10px}
+.pos1-search{width:100%;padding:10px 40px 10px 14px;font-size:14px;font-weight:600;background:#0f172a;border:2px solid #facc15;color:#fff;border-radius:12px;outline:none}
 .pos1-search::placeholder{color:#64748b;font-weight:500}
 .pos1-search-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#facc15;font-size:12px;pointer-events:none}
 .pos1-results{position:absolute;top:100%;left:0;width:100%;background:#0f172a;border:1px solid #eab308;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.55);margin-top:5px;z-index:60;max-height:300px;overflow-y:auto;padding:6px}
@@ -47,37 +48,37 @@
 .pos1-result .rprice{color:#facc15;font-weight:800;white-space:nowrap}
 .pos1-result .rplus{color:#facc15;font-weight:800}
 .pos1-cart-head,.pos1-row{display:grid;grid-template-columns:1fr 112px 92px 112px 38px;gap:14px;align-items:center}
-.pos1-cart-head{padding:2px 2px 8px;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.pos1-row{padding:9px 2px}
+.pos1-cart-head{padding:0 2px 6px;color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.pos1-row{padding:5px 2px}
 .pos1-item-name{width:100%;padding:6px 2px;font-size:15px;font-weight:700;background:transparent;border:0;color:#fff;outline:none}
 .pos1-item-name::placeholder{color:#64748b;font-weight:500}
 .pos1-qty{display:flex;align-items:center;background:#0f172a;border:1px solid #334155;border-radius:9px;overflow:hidden}
-.pos1-qty button{padding:8px 11px;background:transparent;border:0;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.pos1-qty button{padding:6px 10px;background:transparent;border:0;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .pos1-qty button:hover{color:#facc15}
-.pos1-qty input{width:100%;min-width:0;padding:8px 2px;text-align:center;font-size:14px;font-weight:700;background:transparent;border:0;color:#fff;outline:none;-moz-appearance:textfield;appearance:textfield}
+.pos1-qty input{width:100%;min-width:0;padding:6px 2px;text-align:center;font-size:14px;font-weight:700;background:transparent;border:0;color:#fff;outline:none;-moz-appearance:textfield;appearance:textfield}
 .pos1-qty input::-webkit-inner-spin-button,.pos1-qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pos1-price{width:100%;padding:6px 2px;font-size:14px;background:transparent;border:0;color:#e2e8f0;outline:none}
 .pos1-subtotal{width:100%;padding:6px 2px;font-size:15px;font-weight:800;background:transparent;border:0;color:#facc15;outline:none}
-.pos1-del{padding:8px;background:transparent;border:0;color:#ef4444;font-size:16px;cursor:pointer;text-align:center}
+.pos1-del{padding:6px;background:transparent;border:0;color:#ef4444;font-size:16px;cursor:pointer;text-align:center}
 .pos1-del:hover{color:#f87171}
-.pos1-pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
-.pos1-pay-btn{padding:11px 6px;border-radius:9px;font-size:12.5px;font-weight:800;border:1px solid #334155;background:#0f172a;color:#fff;cursor:pointer}
+.pos1-pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.pos1-pay-btn{padding:8px 5px;border-radius:9px;font-size:12.5px;font-weight:800;border:1px solid #334155;background:#0f172a;color:#fff;cursor:pointer}
 .pos1-pay-btn:hover{border-color:#facc15}
 .pos1-pay-btn.active{background:#facc15;color:#0f172a;border-color:#facc15}
-.pos1-cash{margin-top:64px}
-.pos1-cash-input{width:100%;padding:13px 14px;font-size:16px;font-weight:700;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:11px;outline:none}
+.pos1-cash{margin-top:16px}
+.pos1-cash-input{width:100%;padding:10px 12px;font-size:16px;font-weight:700;background:#0f172a;border:1px solid #334155;color:#fff;border-radius:11px;outline:none}
 .pos1-cash-input:focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
-.pos1-quick{display:flex;gap:7px;margin-top:9px}
-.pos1-quick button{flex:1;padding:9px 4px;border-radius:9px;background:#0f172a;border:1px solid #334155;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.pos1-quick{display:flex;gap:6px;margin-top:7px}
+.pos1-quick button{flex:1;padding:7px 4px;border-radius:9px;background:#0f172a;border:1px solid #334155;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .pos1-quick button:hover{border-color:#facc15}
-.pos1-line{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:13px;color:#94a3b8}
+.pos1-line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:#94a3b8}
 .pos1-change{font-size:16px;font-weight:800;color:#34d399}
-.pos1-sub-line{display:flex;justify-content:space-between;margin-top:9px;font-size:13px;color:#cbd5e1}
-.pos1-grand{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;background:#facc15;border-radius:12px;padding:15px 18px;margin-top:12px}
+.pos1-sub-line{display:flex;justify-content:space-between;margin-top:7px;font-size:13px;color:#cbd5e1}
+.pos1-grand{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;background:#facc15;border-radius:12px;padding:11px 16px;margin-top:10px}
 .pos1-grand .glabel{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#0f172a}
-.pos1-grand .gamount{font-size:25px;font-weight:800;color:#0f172a;white-space:nowrap}
+.pos1-grand .gamount{font-size:22px;font-weight:800;color:#0f172a;white-space:nowrap}
 .pos1-waiter-hint{font-size:11px;color:#fcd34d;text-decoration:none}
-@media(max-width:1100px){.pos1-fields{grid-template-columns:repeat(2,1fr)}.pos1-main{grid-template-columns:1fr}.pos1-card{min-height:0}.pos1-cash{margin-top:22px}}
+@media(max-width:1100px){.pos1{height:auto;overflow:visible}.pos1-fields{grid-template-columns:repeat(2,1fr)}.pos1-main{grid-template-columns:1fr}.pos1-card{height:auto;min-height:0;overflow:visible}#order-items-container{max-height:none;overflow:visible}.pos1-cash{margin-top:14px}}
 @media(max-width:640px){.pos1-form{padding:16px 14px 28px}.pos1-fields{grid-template-columns:1fr}.pos1-cart-head{display:none}.pos1-row{grid-template-columns:1fr 104px 38px}.pos1-price-cell,.pos1-sub-cell{display:none}}
 </style>
 <div class="pos1">
