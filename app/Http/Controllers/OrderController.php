@@ -555,6 +555,11 @@ class OrderController extends Controller
                 'kitchen_ready_at' => $order->kitchen_ready_at ?? now(),
             ]);
             $message = "Order #{$order->id} Ready / Served ho gaya.";
+        } elseif ($current === 'ready' && ! $request->boolean('close_after_print')) {
+            // Paid / Close: pehle receipt print hogi, print ke baad close hoga.
+            session(['close_after_print_order' => $order->id]);
+
+            return redirect()->route('orders.print', $order);
         } elseif ($current === 'ready') {
             $order->update([
                 'kitchen_status' => 'closed',
@@ -612,7 +617,10 @@ class OrderController extends Controller
             $order->save();
         }
 
-        return view('orders.print', compact('order'));
+        $closeAfterPrint = (int) session()->pull('close_after_print_order') === (int) $order->id
+            && $order->counterStatus() === 'ready';
+
+        return view('orders.print', compact('order', 'closeAfterPrint'));
     }
 
     /**

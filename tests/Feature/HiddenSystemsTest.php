@@ -164,7 +164,7 @@ it('orders index has counter manual status Design 1 tabs and one next button', f
         ->and($orders)->toContain('>Ready / Served</button>')
         ->and($orders)->toContain('>Paid / Close</button>')
         ->and($orders)->toContain('orders.counter-status')
-        // kept: one-line bar, small search, S.No, KP/Edit/Receipt/trash, Cancel
+        // kept: one-line bar, small search, S.No, KP/Edit/trash, Cancel
         ->and($orders)->toContain('max-width:280px')
         ->and($orders)->toContain('<th>S.No</th>')
         ->and($orders)->not->toContain('>KP</a>')
@@ -198,12 +198,39 @@ it('orders print is one page with single KP button no new tab', function () {
     expect($orders)->not->toContain('>KP</a>')
         ->and($orders)->toContain('>KP Print</button>')
         ->and($orders)->not->toContain('target="_blank"')
-        ->and($orders)->toContain('>Receipt</a>')
+        ->and($orders)->not->toContain('>Receipt</a>')
         // direct print dialog same page, after print/cancel back to Orders
         ->and($kp)->toContain('window.onafterprint')
         ->and($kp)->toContain("route('orders.index')")
         ->and($kp)->not->toContain('window.opener')
         ->and($kp)->not->toContain('window.close')
+        ->and($receipt)->toContain('window.onafterprint')
+        ->and($receipt)->toContain("route('orders.index')")
+        ->and($receipt)->not->toContain('window.opener')
+        ->and($receipt)->not->toContain('window.close');
+});
+
+
+it('paid close prints receipt first then closes, receipt button removed', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+    $receipt = file_get_contents(resource_path('views/orders/print.blade.php'));
+    $controller = file_get_contents(app_path('Http/Controllers/OrderController.php'));
+
+    // alag Receipt button nahi, Closed mein sirf chhota reprint icon
+    expect($orders)->not->toContain('>Receipt</a>')
+        ->and($orders)->toContain('Reprint receipt')
+        ->and($orders)->toContain('oi-mini-print')
+        ->and($orders)->toContain('>Paid / Close</button>')
+        ->and($orders)->not->toContain('target="_blank"')
+        // Paid / Close pehle receipt print par jata hai, close print ke baad
+        ->and($controller)->toContain("session(['close_after_print_order' => \$order->id])")
+        ->and($controller)->toContain("redirect()->route('orders.print', \$order)")
+        ->and($controller)->toContain("boolean('close_after_print')")
+        ->and($controller)->toContain("'kitchen_status' => 'closed'")
+        ->and($controller)->toContain("'payment_status' => 'paid'")
+        // print same page, afterprint par close form submit / Orders wapas
+        ->and($receipt)->toContain('closeAfterPrintForm')
+        ->and($receipt)->toContain('close_after_print')
         ->and($receipt)->toContain('window.onafterprint')
         ->and($receipt)->toContain("route('orders.index')")
         ->and($receipt)->not->toContain('window.opener')

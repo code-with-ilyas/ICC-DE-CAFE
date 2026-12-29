@@ -865,11 +865,22 @@
             }
 
             window.onafterprint = function() {
-                window.location.href = "{{ route('orders.index') }}";
+                @if(!empty($closeAfterPrint))
+                    // Receipt print ho gayi, ab order Paid / Close karke Orders par wapas.
+                    document.getElementById('closeAfterPrintForm').submit();
+                @else
+                    window.location.href = "{{ route('orders.index') }}";
+                @endif
             };
             // One page print: direct dialog, print/cancel ke baad Orders par wapas.
             window.addEventListener('load', function() { setTimeout(function() { window.print(); }, 300); });
         </script>
+        @if(!empty($closeAfterPrint))
+            <form id="closeAfterPrintForm" method="POST" action="{{ route('orders.counter-status', $order) }}" style="display:none">
+                @csrf
+                <input type="hidden" name="close_after_print" value="1">
+            </form>
+        @endif
 
 </body>
 
