@@ -24,7 +24,7 @@ it('pos cart delete uses trash icon and all order fields remain', function () {
         ->and($create)->toContain('fa-trash')
         ->and($create)->toContain('name="customer_name"')
         ->and($create)->toContain('name="table_number"')
-        ->and($create)->toContain('<select id="waiter_name" name="waiter_name"')
+        ->and($create)->toContain('name="waiter_name"')
         ->and($create)->toContain('name="order_type"')
         ->and($create)->toContain('name="payment_method"')
         ->and($create)->toContain('name="cash_received"')
@@ -32,4 +32,23 @@ it('pos cart delete uses trash icon and all order fields remain', function () {
         ->and($create)->toContain('Grand Total')
         ->and($create)->toContain('Create Order')
         ->and($create)->toContain('Show Orders');
+});
+
+it('pos is full width picture match with searchable table waiter order type and enter flow', function () {
+    $create = file_get_contents(__DIR__ . '/../../resources/views/orders/create.blade.php');
+    $layout = file_get_contents(__DIR__ . '/../../resources/views/layouts/auth.blade.php');
+
+    expect($create)->toContain("@section('pos_full_width', '1')")
+        ->and($create)->toContain('id="table_search"')
+        ->and($create)->toContain('id="waiter_search"')
+        ->and($create)->toContain('id="order_type_search"')
+        ->and($create)->toContain('data-searchable-select')
+        ->and($create)->toContain('searchable-select-option')
+        ->and($create)->toContain('Dine In')
+        ->and($create)->toContain('focusNextField')
+        ->and($create)->toContain("e.key !== 'Enter'")
+        ->and($create)->toContain('qty-minus')
+        ->and($create)->toContain('qty-plus')
+        ->and($layout)->toContain('pos_full_width')
+        ->and($layout)->toContain('$posFullWidth');
 });

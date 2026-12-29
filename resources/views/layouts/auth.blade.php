@@ -282,8 +282,10 @@
         $cafeSubtitle = \App\Models\CafeSetting::get('site_subtitle', 'POS & Kitchen Suite');
         $footerMeta = \App\Models\FooterSetting::getInstance();
         $userAvatarUrl = $u?->avatar_url;
+        $posFullWidth = trim($__env->yieldContent('pos_full_width')) === '1';
     @endphp
 
+    @if(!$posFullWidth)
     <!-- Mobile Backdrop -->
     <div id="sidebarBackdrop"
          onclick="closeMobileSidebar()"
@@ -648,11 +650,13 @@
             </div>
 
         </aside>
+    @endif
 
         <!-- Main Workspace Wrapper -->
         <div class="flex-1 min-w-0 flex flex-col icc-main-canvas">
 
             <!-- Sticky Theme 5 Top Bar -->
+            @if(!$posFullWidth)
             <header class="icc-topbar sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <!-- Mobile Drawer Button -->
@@ -825,12 +829,14 @@
                     @endif
                 </div>
             </header>
+            @endif
 
             <!-- Main Content Yield -->
-            <main class="flex-1 p-4 sm:p-6 icc-main-content">
+            <main class="flex-1 {{ $posFullWidth ? 'p-0' : 'p-4 sm:p-6' }} icc-main-content">
                 @yield('content')
             </main>
 
+            @if(!$posFullWidth)
             <!-- Footer -->
             <footer class="icc-footer text-center py-4 px-4 mt-auto" style="background: var(--admin-footer-bg); border-top: 1px solid var(--admin-border);">
                 <small style="color: var(--admin-text-muted);">
@@ -839,6 +845,7 @@
                     <strong class="text-amber-400">{{ $footerMeta->developer_name ?? 'MUHAMMAD ILYAS' }}</strong>
                 </small>
             </footer>
+            @endif
         </div>
     </div>
 
