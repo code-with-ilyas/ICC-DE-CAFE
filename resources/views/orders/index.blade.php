@@ -49,7 +49,6 @@
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 <!-- <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-success">Show</a> -->
                                 <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-success">Edit</a>
-                                <a href="{{ route('orders.kitchen.print', $order->id) }}" class="btn btn-sm btn-primary">KP</a>
                                 <a href="{{ route('orders.print', $order) }}" class="btn btn-sm btn-warning">Print</a>
 
                                 <form action="{{ route('orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Are you sure?');">

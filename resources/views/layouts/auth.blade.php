@@ -136,23 +136,18 @@
                     @if(auth()->user()->role === 'admin')
                     <li><a href="{{ route('dashboard') }}" class="nav-link d-flex align-items-center text-warning"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
                     <li><a href="{{ route('orders.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-card-checklist me-2"></i>Orders</a></li>
-                    <li><a href="{{ route('reports.sales_summary') }}" class="nav-link d-flex align-items-center"><i class="bi bi-graph-up-arrow me-2"></i>Sales Summary</a></li>
                     <li><a href="{{ route('categories.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-tags-fill me-2"></i>Categories</a></li>
                     <li><a href="{{ route('products.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-basket3-fill me-2"></i>Products</a></li>
                     <li><a href="{{ route('ingredient_calculations.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-calculator me-2"></i>Ingredient Calculations</a></li>
                     <li><a href="{{ route('stocks.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-archive-fill me-2"></i>Stocks</a></li>
                     <li><a href="{{ route('product-stock.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-box-seam me-2"></i>Product Stock</a></li>
                     <li><a href="{{ route('dashboard.stocks') }}" class="nav-link d-flex align-items-center"><i class="bi bi-stack me-2"></i>Stock Dashboard</a></li>
-                    <li><a href="{{ route('reports.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-bar-chart-fill me-2"></i>Reports</a></li>
-                    <!-- <li><a href="{{ route('purchase.reports.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-receipt-cutoff me-2"></i>Purchase Reports</a></li> -->
                     <li><a href="{{ route('expenses.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-cash-stack me-2"></i>Expenses</a></li>
                     @endif
 
                     @if(auth()->user()->role === 'client')
                     <li><a href="{{ route('dashboard') }}" class="nav-link d-flex align-items-center"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
                     <li><a href="{{ route('orders.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-card-checklist me-2"></i>Orders</a></li>
-                    <li><a href="{{ route('reports.sales_summary') }}" class="nav-link d-flex align-items-center"><i class="bi bi-graph-up-arrow me-2"></i>Sales Summary</a></li>
-                    <li><a href="{{ route('reports.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-bar-chart-fill me-2"></i>Reports</a></li>
                     <li><a href="{{ route('ingredient_calculations.index') }}" class="nav-link d-flex align-items-center"><i class="bi bi-calculator me-2"></i>Ingredient Calculations</a></li>
                     <li><a href="{{ route('dashboard.stocks') }}" class="nav-link d-flex align-items-center"><i class="bi bi-stack me-2"></i>Stock Dashboard</a></li>
                     @endif

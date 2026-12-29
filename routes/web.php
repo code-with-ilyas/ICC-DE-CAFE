@@ -24,8 +24,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Reports
-    Route::get('/reports/sales-summary', [ReportController::class, 'salesSummary'])->name('reports.sales_summary');
+    // Reports hidden (2026-12-29): direct access redirects to dashboard, code/data preserved.
+    Route::get('/reports/sales-summary', fn() => redirect()->route('dashboard'))->name('reports.sales_summary');
 
     // Admin routes
     Route::middleware('admin')->group(function () {
@@ -51,11 +51,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/orders/filter', [OrderController::class, 'filter'])->name('orders.filter');
         Route::post('/orders/{id}/apply-discount', [OrderController::class, 'applyDiscount'])->name('orders.applyDiscount');
         Route::get('/orders/{id}/print', [OrderController::class, 'print'])->name('orders.print');
-        Route::get('/orders/{order}/kitchen-print', [OrderController::class, 'kitchenPrint'])->name('orders.kitchen.print');
+        Route::get('/orders/{order}/kitchen-print', fn() => redirect()->route('orders.index'))->name('orders.kitchen.print'); // Kitchen hidden
 
-        // Reports
-        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/purchase-reports', [PurchaseReportController::class, 'index'])->name('purchase.reports.index');
+        // Reports hidden: direct access redirects to dashboard, code/data preserved.
+        Route::get('/reports', fn() => redirect()->route('dashboard'))->name('reports.index');
+        Route::get('/purchase-reports', fn() => redirect()->route('dashboard'))->name('purchase.reports.index');
     });
 
     // Client routes
@@ -72,9 +72,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
 
         Route::get('/orders/{id}/print', [OrderController::class, 'print'])->name('orders.print');
-        Route::get('/orders/{order}/kitchen-print', [OrderController::class, 'kitchenPrint'])->name('orders.kitchen.print');
+        Route::get('/orders/{order}/kitchen-print', fn() => redirect()->route('orders.index'))->name('orders.kitchen.print'); // Kitchen hidden
 
-        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports', fn() => redirect()->route('dashboard'))->name('reports.index'); // Reports hidden
     });
 });
 
