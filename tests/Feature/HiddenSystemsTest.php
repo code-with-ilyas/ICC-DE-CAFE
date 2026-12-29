@@ -236,3 +236,21 @@ it('paid close prints receipt first then closes, receipt button removed', functi
         ->and($receipt)->not->toContain('window.opener')
         ->and($receipt)->not->toContain('window.close');
 });
+
+
+it('all orders shows closed orders too and paid close money joins hisaab', function () {
+    $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
+    $controller = file_get_contents(app_path('Http/Controllers/OrderController.php'));
+
+    // All Orders default mein saare orders, Closed samait gayab na hon
+    expect($controller)->toContain("\$status = \$request->input('status', 'all')")
+        ->and($controller)->not->toContain("\$tab === 'all' ? 'unprinted'")
+        // tab badalne par purana print filter reset, order gayab na ho
+        ->and($orders)->toContain("request()->except(['tab', 'page', 'status'])")
+        ->and($orders)->toContain("(\$status ?? 'all') === 'all'")
+        // Paid / Close parchi ke baad paisay jama: printed + paid, Grand Total hisaab mein
+        ->and($controller)->toContain("'payment_status' => 'paid'")
+        ->and($controller)->toContain("'printed' => true")
+        ->and($controller)->toContain("'grand_total' => (clone \$statsBase)->sum('total_amount')")
+        ->and($controller)->toContain("'printed' => (clone \$statsBase)->where('printed', true)->count()");
+});

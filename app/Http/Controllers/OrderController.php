@@ -48,8 +48,9 @@ class OrderController extends Controller
         if (! in_array($tab, ['all', 'kitchen', 'ready', 'running', 'closed'], true)) {
             $tab = 'all';
         }
-        // Counter status tab is primary; print filter only when chosen.
-        $status = $request->input('status', $tab === 'all' ? 'unprinted' : 'all');
+        // All Orders mein saare orders show hon, Closed samait — koi gayab na ho.
+        // Print filter sirf tab lage jab user khud select kare.
+        $status = $request->input('status', 'all');
         $query = Order::getBusinessDayOrders();
 
         if ($tab === 'kitchen') {
@@ -561,9 +562,12 @@ class OrderController extends Controller
 
             return redirect()->route('orders.print', $order);
         } elseif ($current === 'ready') {
+            // Parchi nikalne ke baad paisay hisaab mein jama: printed + paid,
+            // bilkul purane Receipt button ki tarah (Printed Today / Grand Total).
             $order->update([
                 'kitchen_status' => 'closed',
                 'payment_status' => 'paid',
+                'printed' => true,
             ]);
             $message = "Order #{$order->id} Paid / Close ho gaya, table free hai.";
         } else {

@@ -53,9 +53,9 @@
         <div class="oi-field">
             <label for="oiStatus" class="oi-sr">Print Status</label>
             <select id="oiStatus" name="status" onchange="this.form.submit()">
-                <option value="unprinted" {{ ($status ?? 'unprinted') === 'unprinted' ? 'selected' : '' }}>Active (Unprinted)</option>
+                <option value="all" {{ ($status ?? 'all') === 'all' ? 'selected' : '' }}>All Today</option>
+                <option value="unprinted" {{ ($status ?? '') === 'unprinted' ? 'selected' : '' }}>Active (Unprinted)</option>
                 <option value="printed" {{ ($status ?? '') === 'printed' ? 'selected' : '' }}>Printed Today</option>
-                <option value="all" {{ ($status ?? '') === 'all' ? 'selected' : '' }}>All Today</option>
             </select>
         </div>
         <a href="{{ route('orders.index') }}" class="oi-reset">Reset</a>
@@ -64,7 +64,7 @@
 
     <div class="oi-tabs">
         @foreach(['all' => 'All Orders', 'kitchen' => 'Kitchen', 'ready' => 'Ready', 'running' => 'Table Running', 'closed' => 'Closed'] as $tabKey => $tabLabel)
-            <a href="{{ route('orders.index', array_merge(request()->except(['tab', 'page']), ['tab' => $tabKey])) }}"
+            <a href="{{ route('orders.index', array_merge(request()->except(['tab', 'page', 'status']), ['tab' => $tabKey])) }}"
                class="oi-tab {{ ($tab ?? 'all') === $tabKey ? 'oi-tab-active' : '' }}">{{ $tabLabel }}
                 <span class="oi-tab-count">{{ number_format($tabCounts[$tabKey] ?? 0) }}</span></a>
         @endforeach
