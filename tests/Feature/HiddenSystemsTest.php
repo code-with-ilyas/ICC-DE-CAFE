@@ -238,13 +238,19 @@ it('paid close prints receipt first then closes, receipt button removed', functi
 });
 
 
-it('all orders shows closed orders too and paid close money joins hisaab', function () {
+it('paid close removes order from all orders only, closed and hisaab keep it', function () {
     $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
     $controller = file_get_contents(app_path('Http/Controllers/OrderController.php'));
 
-    // All Orders default mein saare orders, Closed samait gayab na hon
+    // All Orders mein sirf chalnay walay orders — Paid/Close ke baad order
+    // sirf All Orders table se remove, Closed tab/hisaab mein waisa hi rahe
     expect($controller)->toContain("\$status = \$request->input('status', 'all')")
         ->and($controller)->not->toContain("\$tab === 'all' ? 'unprinted'")
+        ->and($controller)->toContain("if (\$tab === 'all')")
+        ->and($controller)->toContain("->orWhere('kitchen_status', '!=', 'closed')")
+        // Closed tab apne filter se closed orders dikhata rahe
+        ->and($controller)->toContain("} elseif (\$tab === 'closed') {")
+        ->and($controller)->toContain("\$query->where('kitchen_status', 'closed')")
         // tab badalne par purana print filter reset, order gayab na ho
         ->and($orders)->toContain("request()->except(['tab', 'page', 'status'])")
         ->and($orders)->toContain("(\$status ?? 'all') === 'all'")
