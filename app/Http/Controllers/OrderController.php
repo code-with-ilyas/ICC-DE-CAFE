@@ -48,12 +48,20 @@ class OrderController extends Controller
         if (! in_array($tab, ['all', 'kitchen', 'ready', 'running', 'closed'], true)) {
             $tab = 'all';
         }
-        // All Orders mein saare orders show hon, Closed samait — koi gayab na ho.
+        // All Orders mein sirf chalnay walay orders show hon. Paid/Close ki
+        // parchi nikalne aur paisay jama hone ke baad order sirf All Orders
+        // table se remove ho jata hai — Closed tab aur hisaab/reports mein
+        // waisa hi rehta hai, delete nahi hota.
         // Print filter sirf tab lage jab user khud select kare.
         $status = $request->input('status', 'all');
         $query = Order::getBusinessDayOrders();
 
-        if ($tab === 'kitchen') {
+        if ($tab === 'all') {
+            $query->where(function ($q) {
+                $q->whereNull('kitchen_status')
+                  ->orWhere('kitchen_status', '!=', 'closed');
+            });
+        } elseif ($tab === 'kitchen') {
             $query->where('kitchen_status', 'preparing');
         } elseif ($tab === 'ready') {
             $query->whereIn('kitchen_status', ['ready', 'served']);
@@ -108,7 +116,12 @@ class OrderController extends Controller
         ];
 
         $tabCounts = [
-            'all' => (clone $statsBase)->count(),
+            // All Orders count bhi sirf chalnay walay orders ka — Closed is
+            // mein nahi, woh Closed tab/hisaab mein rehta hai.
+            'all' => (clone $statsBase)->where(function ($q) {
+                $q->whereNull('kitchen_status')
+                  ->orWhere('kitchen_status', '!=', 'closed');
+            })->count(),
             'kitchen' => (clone $statsBase)->where('kitchen_status', 'preparing')->count(),
             'ready' => (clone $statsBase)->whereIn('kitchen_status', ['ready', 'served'])->count(),
             'running' => (clone $statsBase)->where(function ($q) {
