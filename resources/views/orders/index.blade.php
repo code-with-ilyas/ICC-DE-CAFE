@@ -140,7 +140,11 @@
                             @endif
                             <div class="oi-actions">
                                 <a href="{{ route('orders.edit', $order) }}" class="oi-mini">Edit</a>
-                                <a href="{{ route('orders.print', $order) }}" class="oi-mini">Receipt</a>
+                                @if($counterStatus === 'closed')
+                                    <a href="{{ route('orders.print', $order) }}" class="oi-mini oi-mini-print" title="Reprint receipt" aria-label="Reprint receipt">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                    </a>
+                                @endif
                                 @if($oiUser && $oiUser->hasPermission('orders.delete'))
                                     <form id="delete-form-{{ $order->id }}" action="{{ route('orders.destroy', $order) }}" method="POST" class="oi-inline">
                                         @csrf
