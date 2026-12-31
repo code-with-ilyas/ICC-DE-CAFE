@@ -429,6 +429,16 @@
                                 </li>
                             @endif
 
+                            @if(Route::has('reports.sales_summary') && $u->hasAnyPermission(['reports.view', 'reports.sales_summary']))
+                                <li class="sidebar-nav-item" data-nav-label="reports category wise sales summary generate">
+                                    <a href="{{ route('reports.sales_summary') }}" title="Reports"
+                                       class="icc-nav-link {{ request()->routeIs('reports.*') ? 'nav-link-active' : '' }}">
+                                        <i class="fas fa-chart-column nav-icon"></i>
+                                        <span class="sidebar-label truncate">Reports</span>
+                                    </a>
+                                </li>
+                            @endif
+
                             {{-- MENU & INVENTORY --}}
                             @if($u->hasAnyPermission(['categories.view', 'products.view', 'stocks.view', 'recipes.view', 'dashboard.stocks', 'reports.ingredients']))
                                 <li class="sidebar-group-sep pt-1"><div class="icc-section-divider"></div></li>

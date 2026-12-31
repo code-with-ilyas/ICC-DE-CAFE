@@ -8,7 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Hidden systems (owner decision 2026-12-29): Online Orders admin,
- * Kitchen Display (KDS), Cashier Shifts and Reports are hidden.
+ * Kitchen Display (KDS) and Cashier Shifts are hidden.
+ * Reports (incl. category-wise sales summary) are back
+ * (owner decision 2026-12-31).
  * Links are removed from the UI and direct URLs redirect to the
  * dashboard. No controller, view, table or data is deleted, so
  * removing this middleware from bootstrap/app.php shows them again.
@@ -23,10 +25,6 @@ class HiddenSystemsMiddleware
         'cafe-admin',
         'kds',
         'shifts',
-        'reports',
-        'purchases-report',
-        'purchase-reports',
-        'client/reports',
     ];
 
     public function handle(Request $request, Closure $next): Response
