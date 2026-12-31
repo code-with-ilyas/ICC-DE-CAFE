@@ -15,10 +15,6 @@ it('redirects hidden system urls away instead of opening them', function (string
     '/cafe-admin/online-orders',
     '/kds',
     '/shifts',
-    '/reports',
-    '/reports/sales-summary',
-    '/reports/profit-loss',
-    '/purchase-reports',
 ]);
 
 it('lets normal pages through', function () {
@@ -30,12 +26,26 @@ it('lets normal pages through', function () {
     expect($response->getContent())->toBe('ok');
 });
 
+it('lets reports urls through again', function (string $path) {
+    $response = (new HiddenSystemsMiddleware)->handle(
+        Request::create($path),
+        fn () => response('ok')
+    );
+
+    expect($response->getContent())->toBe('ok');
+})->with([
+    '/reports',
+    '/reports/sales-summary',
+    '/reports/profit-loss',
+    '/purchase-reports',
+]);
+
 it('has no hidden system links in sidebar dashboard or orders list', function () {
     $layout = file_get_contents(resource_path('views/layouts/auth.blade.php'));
     $dashboard = file_get_contents(resource_path('views/dashboard.blade.php'));
     $orders = file_get_contents(resource_path('views/orders/index.blade.php'));
 
-    foreach (['cafe.admin.orders', 'kds.index', 'shifts.index', 'reports.sales_summary', 'reports.index', 'reports.pnl'] as $route) {
+    foreach (['cafe.admin.orders', 'kds.index', 'shifts.index'] as $route) {
         expect($layout)->not->toContain($route)
             ->and($dashboard)->not->toContain($route);
     }
@@ -45,6 +55,7 @@ it('has no hidden system links in sidebar dashboard or orders list', function ()
         // kept surfaces
         ->and($layout)->toContain("route('dashboard')")
         ->and($layout)->toContain("route('orders.index')")
+        ->and($layout)->toContain("route('reports.sales_summary')")
         ->and($orders)->toContain("route('orders.print'");
 });
 
